@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>貓戰｜敵人轉我方數值平衡器</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#192330;--panel2:#202d3c;--line:#35475a;--text:#edf3f8;--muted:#9cabb9;--gold:#e9ad54;--gold2:#f6cd85;--green:#7ac8a6;--blue:#83b4e8;--red:#df8079}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 14% -5%,#26394c 0,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:27px 16px 22px;text-align:center;border-bottom:1px solid #2b3a4a;background:linear-gradient(180deg,#1d2a39,#121a24)}
+.eyebrow{font-size:11px;letter-spacing:3px;color:var(--gold2);font-weight:800}
+h1{font-size:clamp(25px,4vw,36px);margin:8px 0 6px}
+header p{color:var(--muted);margin:0;font-size:13px}
+.wrap{width:min(1160px,calc(100% - 24px));margin:20px auto 50px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:14px}
+.panel h2{font-size:17px;margin:0 0 14px}
+.panel h3{font-size:14px;margin:0 0 10px;color:#e9d3ad}
+.topgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:13px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.row.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.field{display:block;color:var(--muted);font-size:12px;min-width:0}
+.field input,.field select{display:block;width:100%;margin-top:5px;background:#101923;color:var(--text);border:1px solid #43576c;border-radius:8px;padding:10px 11px;outline:none;font:inherit;font-size:14px}
+.field input:focus,.field select:focus{border-color:var(--gold)}
+.field small{display:block;color:#8192a3;font-size:10px;line-height:1.35;margin-top:4px}
+button{cursor:pointer;background:#2a3b4d;border:1px solid #50657a;color:var(--text);border-radius:9px;padding:10px 13px;font-weight:750;font:inherit;font-size:13px}
+button:hover{background:#354b61;border-color:var(--gold)}
+button.primary{background:linear-gradient(135deg,#efbd69,#c88436);border-color:#e9b15e;color:#1e2228}
+button.primary:hover{background:linear-gradient(135deg,#f6ce82,#db984a)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.note{font-size:11px;line-height:1.6;color:var(--muted);margin:9px 0 0}
+.status{font-size:11px;margin-top:8px;color:var(--muted)}
+.status.ok{color:var(--green)}.status.bad{color:var(--red)}
+.divider{height:1px;background:#2e4052;margin:15px 0}
+.sectiontitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sectiontitle h2{margin:0}
+.tag{font-size:10px;border-radius:30px;padding:4px 8px;background:#263b4f;border:1px solid #486178;color:#c5d9e9;white-space:nowrap}
+.abilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ability{background:var(--panel2);border:1px solid #3a4c5f;border-radius:10px;padding:10px;min-width:0}
+.ability.active{border-color:#9c7946}
+.ability-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:750}
+.ability-head input{accent-color:var(--gold);width:16px;height:16px;flex:0 0 auto}
+.ability-desc{font-size:10px;color:var(--muted);margin:5px 0 0 24px;line-height:1.4}
+.params{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+.ability.active .params{display:grid}
+.params label{font-size:10px;color:var(--muted)}
+.params input,.params select{width:100%;display:block;margin-top:4px;background:#101923;color:var(--text);border:1px solid #43576c;border-radius:7px;padding:7px 8px;font:inherit;font-size:12px}
+.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.metric{background:#111b26;border:1px solid #34485c;border-radius:11px;padding:13px;min-width:0}
+.metric small{font-size:11px;color:var(--muted);display:block}
+.metric strong{font-size:clamp(19px,3vw,27px);display:block;margin:4px 0 1px;overflow-wrap:anywhere}
+.metric em{font-style:normal;color:#9cabb9;font-size:10px}
+.metric.highlight{border-color:#947243;background:#2b251c}
+.resultdetails{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.detail{background:#111b26;border-radius:10px;padding:11px;color:#cad5df;font-size:12px;line-height:1.7}
+.detail b{color:#fff}
+.warning{border-left:3px solid var(--gold);padding:8px 10px;background:#2b251d;color:#d6c2a0;border-radius:0 7px 7px 0;font-size:11px;line-height:1.55;margin-top:10px}
+.formula{font-size:11px;color:#a5b4c2;line-height:1.7}
+footer{text-align:center;color:#7f90a1;font-size:10px;line-height:1.7;margin:18px 8px}
+@media(max-width:760px){.topgrid{grid-template-columns:1fr}.results{grid-template-columns:repeat(2,minmax(0,1fr))}.row.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.wrap{width:calc(100% - 14px)}.panel{padding:12px}.row,.row.three{grid-template-columns:1fr 1fr}.abilities{grid-template-columns:1fr}.resultdetails{grid-template-columns:1fr}.metric{padding:10px}.metric strong{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">THE BATTLE CATS · UNIT CONVERSION LAB</div>
+ <h1>敵人轉我方角色｜數值平衡器</h1>
+ <p>輸入敵人能力，計算建議生產冷卻與出擊價格</p>
+</header>
+<main class="wrap">
+ <div class="topgrid">
+  <section class="panel">
+   <div class="sectiontitle"><h2>① 載入原有敵人</h2><span class="tag">台版資料線 15.7</span></div>
+   <label class="field">搜尋敵人名稱／ID
+    <input id="enemyLookup" list="enemyOptions" placeholder="輸入名稱或 ID，例如：狗仔 (#0)">
+    <datalist id="enemyOptions"></datalist>
+   </label>
+   <div class="actions">
+    <button class="primary" id="loadEnemy">載入敵人數值</button>
+    <button id="reloadDb">重新載入敵人資料庫</button>
+   </div>
+   <div id="dbStatus" class="status">正在準備資料庫連線；也可以直接手動輸入右側數值。</div>
+   <p class="note">資料庫載入成功後，可快速帶入敵人 HP、三段攻擊、命中前搖、攻擊週期、射程、速度及屬性。原有特殊能力請在下方重新勾選並設定參數，避免敵方能力碼直接套成我方能力。</p>
+   <div class="divider"></div>
+   <label class="field">轉換後角色名稱
+    <input id="unitName" value="新角色" placeholder="輸入角色名稱">
+   </label>
+  </section>
+  <section class="panel">
+   <h2>② 核心戰鬥數值</h2>
+   <div class="row three">
+    <label class="field">體力 HP<input id="hp" type="number" min="1" value="10000"></label>
+    <label class="field">射程<input id="range" type="number" min="0" value="200"></label>
+    <label class="field">移動速度<input id="speed" type="number" min="0" value="10"></label>
+   </div>
+   <div class="row three" style="margin-top:9px">
+    <label class="field">攻擊 1<input id="atk1" type="number" min="0" value="1000"></label>
+    <label class="field">攻擊 2<input id="atk2" type="number" min="0" value="0"></label>
+    <label class="field">攻擊 3<input id="atk3" type="number" min="0" value="0"></label>
+   </div>
+   <div class="row three" style="margin-top:9px">
+    <label class="field">第 1 段命中前搖<input id="pre1" type="number" min="0" value="10"></label>
+    <label class="field">第 2 段命中前搖<input id="pre2" type="number" min="0" value="0"></label>
+    <label class="field">第 3 段命中前搖<input id="pre3" type="number" min="0" value="0"></label>
+   </div>
+   <div class="row three" style="margin-top:9px">
+    <label class="field">攻擊冷卻<input id="attackCooldown" type="number" min="0" value="90"><small>命中後至下一次攻擊動畫啟動，單位 F</small></label>
+    <label class="field">完整攻擊週期<input id="attackCycle" type="number" min="1" value="100"><small>兩次攻擊發生之間，單位 F</small></label>
+    <label class="field">KB 次數<input id="knockbacks" type="number" min="1" value="3"></label>
+   </div>
+   <div class="row" style="margin-top:9px">
+    <label class="field">攻擊類型
+     <select id="attackType"><option value="single">單體攻擊</option><option value="area" selected>範圍攻擊</option><option value="long">遠距離攻擊</option><option value="omni">全方位攻擊</option></select>
+    </label>
+    <label class="field">出擊定位
+     <select id="role">
+      <option value="balanced" selected>平衡型</option><option value="meatshield">肉盾／壁角色</option><option value="attacker">輸出型</option><option value="ranged">遠距離輸出</option><option value="tank">坦克型</option><option value="support">妨害／輔助型</option><option value="boss">Boss 級角色</option>
+     </select>
+    </label>
+   </div>
+  </section>
+ </div>
+
+ <section class="panel">
+  <div class="sectiontitle"><h2>③ 特殊能力設定</h2><span class="tag">每項能力可獨立設定數值</span></div>
+  <p class="note" style="margin-top:-5px;margin-bottom:12px">勾選能力後會展開詳細參數。不同敵人的惡魔盾、護盾、發動率、持續時間等數值可以各自設定，不會只用「有／沒有」判斷。</p>
+  <div id="abilityGroups"></div>
+ </section>
+
+ <section class="panel">
+  <div class="sectiontitle"><h2>④ 平衡目標</h2><span class="tag">可再手動調整</span></div>
+  <div class="row three">
+   <label class="field">強度預設
+    <select id="strength">
+     <option value="0.8">保守型（低成本、較易量產）</option>
+     <option value="1" selected>標準型（一般平衡）</option>
+     <option value="1.25">高階型（強力角色）</option>
+     <option value="1.6">Boss 型（高強度、長冷卻）</option>
+    </select>
+   </label>
+   <label class="field">價格取整單位
+    <select id="rounding"><option value="50" selected>每 50 元</option><option value="100">每 100 元</option><option value="10">每 10 元</option></select>
+   </label>
+   <label class="field">自訂能力加成
+    <input id="customBonus" type="number" min="0" max="300" value="0"><small>未列出能力的額外強度百分比</small>
+   </label>
+  </div>
+  <div class="actions">
+   <button class="primary" id="calculate">計算建議價格與生產冷卻</button>
+   <button id="reset">重設數值</button>
+   <button id="exportJson">匯出角色設定 JSON</button>
+  </div>
+  <p class="note">所有時間欄位一律使用 F。30F = 1 秒。生產冷卻最低值採 60F 作為下限。</p>
+ </section>
+
+ <section class="panel" id="resultPanel">
+  <div class="sectiontitle"><h2>⑤ 系統建議結果</h2><span id="resultState" class="tag">尚未計算</span></div>
+  <div class="results">
+   <div class="metric highlight"><small>建議生產冷卻</small><strong id="outCooldown">—</strong><em id="outCooldownSec">輸出單位：F</em></div>
+   <div class="metric highlight"><small>建議出擊價格</small><strong id="outCost">—</strong><em>¢（第一章基準）</em></div>
+   <div class="metric"><small>估算 DPS</small><strong id="outDps">—</strong><em>每秒理論傷害</em></div>
+   <div class="metric"><small>有效體力 EHP</small><strong id="outEhp">—</strong><em>含盾、復活及減傷估算</em></div>
+  </div>
+  <div class="resultdetails">
+   <div class="detail" id="detailStats">計算後會顯示攻擊、體力及能力加權摘要。</div>
+   <div class="detail" id="detailCost">會同時顯示第二章及第三章的價格參考。</div>
+  </div>
+  <div class="warning" id="resultWarning">這是初版數值平衡估算器，輸出的是建議起點，不是官方遊戲公式。最終仍需放入實際關卡測試，再依角色定位調整。</div>
+ </section>
+
+ <section class="panel">
+  <h2>計算方式與注意事項</h2>
+  <div class="formula">
+   <b>理論 DPS：</b>（攻擊 1 + 攻擊 2 + 攻擊 3）× 30 ÷ 完整攻擊週期 F。<br>
+   <b>有效體力：</b>基本 HP + 護盾 HP + 惡魔盾 HP + 復活體力，再套用耐打、金屬、閃避等防禦修正。<br>
+   <b>強度指數：</b>綜合 DPS、射程、攻擊類型、速度、有效體力與特殊能力權重。<br>
+   <b>價格／生產冷卻：</b>依強度指數、角色定位及強度預設換算，並將價格依指定單位取整；生產冷卻不低於 60F。<br>
+   <br>
+   注意：超大傷害、善於攻擊、屬性耐性等條件性能力，會以部分權重估算，不會假設每一場都能對到適用屬性。金屬特性也採有限倍率估算，避免 EHP 變成無限大。
+  </div>
+ </section>
+ <footer>敵人預設資料來源：Battle Cats Info 公開敵人資料表。資料庫連線失敗時仍可完全手動輸入數值。<br>平衡模型為本工具自訂的初版評分規則，並非 PONOS 官方定價／生產冷卻公式。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const traitOptions=[
+ ["red","紅色敵人"],["floating","飄浮敵人"],["black","黑色敵人"],["metal","鋼鐵敵人"],["angel","天使敵人"],["alien","異星戰士"],["zombie","不死生物"],["relic","古代種"],["traitless","無屬性敵人"],["aku","惡魔"],["beast","超獸"],["colossus","超生命體"],["sage","超賢者"],["eva","使徒"],["witch","魔女"]
+];
+const traitBitNames=[
+ [1,"red"],[2,"floating"],[4,"black"],[8,"metal"],[16,"angel"],[32,"alien"],[64,"zombie"],[128,"relic"],[256,"traitless"],[512,"eva"],[1024,"witch"],[2048,"aku"],[8192,"beast"],[16384,"colossus"],[32768,"sage"],[65536,"怪人"]
+];
+const traitLabelMap=Object.fromEntries(traitOptions);
+const abilityDefs=[
+ {group:"攻擊能力",key:"crit",name:"會心一擊",desc:"有機率造成額外傷害。",p:[["chance","發動率",0,100,1,"%"]]},
+ {group:"攻擊能力",key:"savage",name:"渾身一擊",desc:"有機率使這次攻擊大幅增強。",p:[["chance","發動率",0,100,1,"%"],["mult","攻擊倍率",3,10,.1,"倍"]]},
+ {group:"攻擊能力",key:"strengthen",name:"攻擊力上升（增攻）",desc:"體力低於門檻時提高攻擊力。",p:[["threshold","觸發體力門檻",50,99,1,"%"],["mult","攻擊倍率",2,10,.1,"倍"]]},
+ {group:"攻擊能力",key:"strong",name:"善於攻擊",desc:"針對指定屬性提高傷害並降低受到的傷害。",p:[["target","目標屬性","red",null,null,""],["attackMult","攻擊倍率",1.5,8,.1,"倍"],["taken","受到傷害倍率",.5,1,.05,"倍"]]},
+ {group:"攻擊能力",key:"massive",name:"超大傷害",desc:"對指定屬性造成高倍傷害。",p:[["target","目標屬性","red",null,null,""],["attackMult","攻擊倍率",3,10,.1,"倍"]]},
+ {group:"攻擊能力",key:"insane",name:"極度傷害",desc:"對指定屬性造成極高倍傷害。",p:[["target","目標屬性","red",null,null,""],["attackMult","攻擊倍率",5,15,.1,"倍"]]},
+ {group:"攻擊能力",key:"wave",name:"波動／小波動",desc:"攻擊命中後追加波動傷害。",p:[["chance","發動率",100,100,1,"%"],["level","波動等級",1,20,1,"級"],["range","波動射程",200,2000,10,""]]},
+ {group:"攻擊能力",key:"surge",name:"烈波／小烈波",desc:"在指定距離區間產生追加傷害。",p:[["chance","發動率",100,100,1,"%"],["level","烈波等級",1,20,1,"級"],["min","出現距離下限",0,2000,10,""],["max","出現距離上限",300,3000,10,""]]},
+ {group:"攻擊能力",key:"explosion",name:"爆波",desc:"攻擊後在指定距離產生爆炸範圍。",p:[["chance","發動率",100,100,1,"%"],["min","爆波距離下限",0,2000,10,""],["max","爆波距離上限",150,3000,10,""]]},
+ {group:"攻擊能力",key:"toxic",name:"毒擊",desc:"按敵方最大體力比例造成追加傷害。",p:[["chance","發動率",30,100,1,"%"],["percent","敵方最大 HP 傷害",30,100,1,"%"]]},
+ {group:"攻擊能力",key:"beastSlayer",name:"超獸特效",desc:"對超獸增加傷害並降低受到的傷害。",p:[["attackMult","攻擊倍率",2.5,8,.1,"倍"],["taken","受到傷害倍率",.6,1,.05,"倍"]]},
+ {group:"攻擊能力",key:"colossusSlayer",name:"超生命體特效",desc:"對超生命體增加傷害並降低受到的傷害。",p:[["attackMult","攻擊倍率",1.6,8,.1,"倍"],["taken","受到傷害倍率",.7,1,.05,"倍"]]},
+ {group:"攻擊能力",key:"sageSlayer",name:"超賢者特效",desc:"對超賢者增加傷害並降低受到的傷害。",p:[["attackMult","攻擊倍率",1.2,8,.1,"倍"],["taken","受到傷害倍率",.5,1,.05,"倍"]]},
+ {group:"妨害能力",key:"freeze",name:"使動作停止",desc:"機率使目標停止行動。",p:[["chance","發動率",50,100,1,"%"],["duration","停止時間",60,900,1,"F"]]},
+ {group:"妨害能力",key:"slow",name:"使動作變慢",desc:"機率降低目標移動／攻擊節奏。",p:[["chance","發動率",50,100,1,"%"],["duration","緩速時間",90,1200,1,"F"]]},
+ {group:"妨害能力",key:"weaken",name:"攻擊力下降",desc:"機率降低目標攻擊力。",p:[["chance","發動率",50,100,1,"%"],["reduce","攻擊力降低",50,100,1,"%"],["duration","持續時間",90,1200,1,"F"]]},
+ {group:"妨害能力",key:"knockback",name:"打飛",desc:"機率將目標擊退。",p:[["chance","發動率",30,100,1,"%"],["distance","擊退距離",100,1000,10,"距離"]]},
+ {group:"妨害能力",key:"warp",name:"傳送",desc:"機率將目標傳送一段距離。",p:[["chance","發動率",30,100,1,"%"],["distance","傳送距離",100,1500,10,"距離"],["duration","傳送時間",30,600,1,"F"]]},
+ {group:"妨害能力",key:"curse",name:"古代詛咒",desc:"機率封鎖目標特殊能力。",p:[["chance","發動率",50,100,1,"%"],["duration","詛咒時間",90,1200,1,"F"]]},
+ {group:"妨害能力",key:"dodge",name:"攻擊無效／閃避",desc:"機率在一段時間內不受攻擊。",p:[["chance","發動率",30,100,1,"%"],["duration","無效時間",30,600,1,"F"]]},
+ {group:"防禦能力",key:"resist",name:"很耐打",desc:"對指定屬性降低受到的傷害。",p:[["target","目標屬性","red",null,null,""],["taken","受到傷害倍率",.25,1,.01,"倍"]]},
+ {group:"防禦能力",key:"insaneResist",name:"超耐打",desc:"對指定屬性大幅降低受到的傷害。",p:[["target","目標屬性","red",null,null,""],["taken","受到傷害倍率",.17,1,.01,"倍"]]},
+ {group:"防禦能力",key:"barrier",name:"護盾",desc:"護盾擁有獨立 HP；數值越高越耐打。",p:[["hp","護盾 HP",5000,99999999,100,"HP"]]},
+ {group:"防禦能力",key:"demonShield",name:"惡魔盾",desc:"惡魔盾 HP 可單獨設定，也可設定恢復比例。",p:[["hp","惡魔盾 HP",10000,99999999,100,"HP"],["regen","恢復量（每次恢復）",0,100,1,"%"]]},
+ {group:"防禦能力",key:"metal",name:"鋼鐵特性",desc:"一般攻擊傷害大幅降低；工具會用有限倍率估算 EHP。",p:[]},
+ {group:"防禦能力",key:"revive",name:"復活",desc:"死亡後按設定次數、體力比例復活。",p:[["times","復活次數",1,10,1,"次"],["hpPercent","復活時 HP",50,100,1,"%"]]},
+ {group:"防禦能力",key:"survive",name:"死前存活",desc:"機率受到致命攻擊後保留 1 HP。",p:[["chance","發動率",50,100,1,"%"]]},
+ {group:"其他能力",key:"money",name:"擊敗敵人獲得額外金錢",desc:"提高擊敗敵人時的經濟收益。",p:[["mult","金錢倍率",2,5,.1,"倍"]]},
+ {group:"其他能力",key:"custom",name:"自訂能力／特殊效果",desc:"用額外強度權重表示未列出的特殊能力。",p:[["bonus","能力強度加成",10,200,1,"%"]]}
+];
+const immunityDefs=[
+ ["immStop","動作停止無效"],["immSlow","動作變慢無效"],["immKb","打飛無效"],["immWave","波動傷害無效"],["immSurge","烈波傷害無效"],["immWeaken","攻擊力下降無效"],["immWarp","傳送無效"],["immCurse","古代詛咒無效"],["immToxic","毒擊傷害無效"],["immExplosion","爆波傷害無效"]
+];
+function buildAbilities(){
+ const groups=[...new Set(abilityDefs.map(a=>a.group)),"妨害耐性／免疫"];
+ $("abilityGroups").innerHTML=groups.map(group=>{
+  const defs=abilityDefs.filter(a=>a.group===group);
+  if(group==="妨害耐性／免疫"){
+   return `<div class="divider"></div><h3>${group}</h3><div class="abilities">${immunityDefs.map(([key,name])=>`
+    <div class="ability" data-ability="${key}"><div class="ability-head"><input type="checkbox" id="ab_${key}" data-immune="${key}"><label for="ab_${key}">${name}</label></div><div class="ability-desc">減少相對應妨害造成的影響。</div></div>`).join("")}</div>`;
+  }
+  return `<div class="divider"></div><h3>${group}</h3><div class="abilities">${defs.map(a=>`
+   <div class="ability" data-ability="${a.key}">
+    <div class="ability-head"><input type="checkbox" id="ab_${a.key}" data-ab="${a.key}"><label for="ab_${a.key}">${a.name}</label></div>
+    <div class="ability-desc">${a.desc}</div>
+    <div class="params">${a.p.map(p=>{
+     const [key,label,value,max,step,suffix]=p;
+     if(key==="target") return `<label>${label}<select data-param="${key}">${traitOptions.map(([v,t])=>`<option value="${v}" ${v===value?"selected":""}>${t}</option>`).join("")}</select></label>`;
+     return `<label>${label}${suffix?`（${suffix}）`:""}<input type="number" data-param="${key}" value="${value}" min="${key==="mult"||key==="attackMult"||key==="taken"||key==="hpPercent"||key==="regen"||key==="percent"||key==="reduce"||key==="bonus"?0:0}" ${max!==null?`max="${max}"`:""} step="${step||1}"></label>`;
+    }).join("")}</div>
+   </div>`).join("")}</div>`;
+ }).join("");
+ document.querySelectorAll("[data-ab],[data-immune]").forEach(cb=>cb.addEventListener("change",()=>{
+  const card=cb.closest(".ability");card.classList.toggle("active",cb.checked);calculate();
+ }));
+ document.querySelectorAll("[data-param]").forEach(i=>i.addEventListener("input",calculate));
+}
+function num(id){const v=Number($(id).value);return Number.isFinite(v)?v:0}
+function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+function getAbility(key){
+ const cb=$(`ab_${key}`);
+ if(!cb||!cb.checked)return null;
+ const card=cb.closest(".ability"),p={};
+ card.querySelectorAll("[data-param]").forEach(x=>p[x.dataset.param]=x.tagName==="SELECT"?x.value:Number(x.value));
+ return p;
+}
+function roundTo(v,step){return Math.round(v/step)*step}
+function formatNum(v){return Math.round(v).toLocaleString("en-US")}
+function getSelectedAbilities(){
+ const result={};
+ abilityDefs.forEach(a=>{const p=getAbility(a.key);if(p)result[a.key]=p;});
+ immunityDefs.forEach(([key])=>{if($(`ab_${key}`)?.checked)result[key]=true;});
+ return result;
+}
+function calculate(){
+ const hp=Math.max(1,num("hp")),a1=Math.max(0,num("atk1")),a2=Math.max(0,num("atk2")),a3=Math.max(0,num("atk3"));
+ const totalAtk=a1+a2+a3,cycle=Math.max(1,num("attackCycle")),range=Math.max(0,num("range")),speed=Math.max(0,num("speed"));
+ const dps=totalAtk*30/cycle,abilities=getSelectedAbilities();
+ const get=(k,p,d=0)=>abilities[k]?.[p]??d;
+ let shield=0;
+ shield+=get("barrier","hp",0);
+ shield+=get("demonShield","hp",0)*(1+get("demonShield","regen",0)/100);
+ let ehp=hp+shield+hp*get("revive","times",0)*get("revive","hpPercent",0)/100;
+ if(abilities.metal)ehp*=3.5;
+ const resists=["resist","insaneResist"];
+ for(const key of resists)if(abilities[key])ehp/=Math.max(.05,get(key,"taken",1));
+ const dodge=abilities.dodge?get("dodge","chance",0)/100*Math.min(1,get("dodge","duration",0)/Math.max(30,cycle)):0;
+ ehp*=1+Math.min(1.5,dodge);
+ const immunes=immunityDefs.filter(([k])=>abilities[k]).length;
+ ehp*=1+Math.min(.18,immunes*.025);
+ const attackType=$("attackType").value;
+ const typeFactor={single:.82,area:1,long:1.12,omni:1.18}[attackType]||1;
+ const rangeFactor=.72+Math.min(range,1200)/650;
+ const speedFactor=.82+Math.min(speed,80)/400;
+ let offBonus=0,utility=0,defBonus=0;
+ if(abilities.crit)offBonus+=get("crit","chance")/100*.5;
+ if(abilities.savage)offBonus+=get("savage","chance")/100*Math.max(0,get("savage","mult",3)-1)*.18;
+ if(abilities.strengthen)offBonus+=((100-get("strengthen","threshold",50))/100)*Math.max(0,get("strengthen","mult",2)-1)*.12;
+ for(const key of ["strong","massive","insane"]){
+  if(abilities[key])offBonus+=Math.max(0,get(key,"attackMult",1)-1)*.06;
+ }
+ if(abilities.wave)offBonus+=get("wave","chance")/100*get("wave","level",1)*.07;
+ if(abilities.surge)offBonus+=get("surge","chance")/100*get("surge","level",1)*.08;
+ if(abilities.explosion)offBonus+=get("explosion","chance")/100*.22;
+ if(abilities.toxic)offBonus+=get("toxic","chance")/100*get("toxic","percent",0)/100*.55;
+ for(const key of ["beastSlayer","colossusSlayer","sageSlayer"])if(abilities[key])offBonus+=Math.max(0,get(key,"attackMult",1)-1)*.08;
+ for(const key of ["freeze","slow","weaken","knockback","warp","curse"]){
+  if(abilities[key]){
+   const chance=get(key,"chance",0)/100,duration=get(key,"duration",get(key,"distance",0));
+   utility+=chance*Math.min(2,duration/240)*.23;
+  }
+ }
+ if(abilities.demonShield)defBonus+=Math.min(1,get("demonShield","regen",0)/100)*.12;
+ if(abilities.survive)defBonus+=get("survive","chance",0)/100*.15;
+ if(abilities.money)utility+=Math.max(0,get("money","mult",2)-1)*.08;
+ if(abilities.custom)utility+=get("custom","bonus",0)/100*.25;
+ const offense=Math.sqrt(Math.max(1,dps)/180)*rangeFactor*typeFactor*speedFactor;
+ const defense=Math.sqrt(Math.max(1,ehp)/5000);
+ const role=$("role").value;
+ const weights={
+  balanced:[.55,.45,1],meatshield:[.28,.72,.72],attacker:[.76,.24,1.04],
+  ranged:[.68,.32,1.12],tank:[.34,.66,1.2],support:[.4,.6,.88],boss:[.56,.44,1.45]
+ }[role]||[.55,.45,1];
+ const strength=num("strength")||1;
+ const custom=num("customBonus")/100;
+ const score=Math.max(.12,(offense*weights[0]*(1+offBonus+custom)+defense*weights[1]*(1+defBonus)+utility)*weights[2]*strength);
+ const costStep=Number($("rounding").value)||50;
+ const cost=clamp(roundTo(60+235*Math.pow(score,1.28),costStep),50,20000);
+ const cdRole={balanced:1,meatshield:.68,attacker:1.08,ranged:1.12,tank:1.18,support:.92,boss:1.48}[role]||1;
+ const cooldown=clamp(roundTo(60+155*Math.pow(score,1.18)*cdRole* Math.sqrt(strength),15),60,18000);
+ $("outCooldown").textContent=`${formatNum(cooldown)} F`;
+ $("outCooldownSec").textContent=`約 ${(cooldown/30).toFixed(1)} 秒｜最低 60F`;
+ $("outCost").textContent=`${formatNum(cost)} ¢`;
+ $("outDps").textContent=formatNum(dps);
+ $("outEhp").textContent=formatNum(ehp);
+ $("resultState").textContent="已更新建議";
+ $("detailStats").innerHTML=`<b>攻擊總和：</b>${formatNum(totalAtk)}<br><b>攻擊週期：</b>${formatNum(cycle)}F（${(cycle/30).toFixed(2)} 秒）<br><b>射程／速度：</b>${formatNum(range)}／${formatNum(speed)}<br><b>強度指數：</b>${score.toFixed(2)}<br><b>特殊能力：</b>${Object.keys(abilities).length} 項已啟用`;
+ $("detailCost").innerHTML=`<b>第一章：</b>${formatNum(cost)} ¢<br><b>第二章（×1.5）：</b>${formatNum(roundTo(cost*1.5,costStep))} ¢<br><b>第三章（×2）：</b>${formatNum(roundTo(cost*2,costStep))} ¢<br><b>建議生產冷卻：</b>${formatNum(cooldown)}F`;
+ const warns=[];
+ if(cycle<=0)warns.push("攻擊週期必須大於 0F。");
+ if(totalAtk===0)warns.push("目前攻擊總和為 0，系統只會依體力與能力評估。");
+ if(abilities.demonShield)warns.push(`已將惡魔盾 ${formatNum(get("demonShield","hp"))} HP 納入有效體力；回復量 ${get("demonShield","regen")}% 也會影響分數。`);
+ if(abilities.barrier)warns.push(`已將護盾 ${formatNum(get("barrier","hp"))} HP 納入有效體力。`);
+ if(abilities.metal)warns.push("鋼鐵特性採有限 EHP 倍率估算，避免在不具暴擊／毒擊的對局中出現無限耐久。");
+ if(abilities.strong||abilities.massive||abilities.insane||abilities.resist||abilities.insaneResist)warns.push("屬性限定型能力按情境權重計分，不會假設每場都能命中適用屬性。");
+ $("resultWarning").textContent=warns.length?warns.join(" "):"這是初版數值平衡估算器，輸出的是建議起點，不是官方遊戲公式。實際上線前仍需放入關卡測試，再依定位微調。";
+ return {hp,totalAtk,dps,ehp,score,cost,cooldown,abilities};
+}
+function importEnemy(){
+ const value=$("enemyLookup").value.trim();
+ const match=value.match(/\(#(\d+)\)$/)||value.match(/^(\d+)$/);
+ if(!match){$("dbStatus").textContent="請從下拉建議選擇敵人，或直接輸入完整 ID。";$("dbStatus").className="status bad";return;}
+ const id=Number(match[1]),e=enemyById.get(id);
+ if(!e){$("dbStatus").textContent=`找不到敵人 ID ${id}，請確認資料庫已載入。`; $("dbStatus").className="status bad";return;}
+ $("unitName").value=e.name;
+ $("hp").value=e.hp;
+ $("atk1").value=e.atk1;$("atk2").value=e.atk2;$("atk3").value=e.atk3;
+ $("pre1").value=e.pre1;$("pre2").value=e.pre2;$("pre3").value=e.pre3;
+ $("attackCycle").value=Math.max(1,e.frequency);
+ const lastPre=Math.max(e.pre1,e.pre2,e.pre3);
+ $("attackCooldown").value=Math.max(0,e.frequency-lastPre);
+ $("range").value=e.range;$("speed").value=e.speed;$("knockbacks").value=Math.max(1,e.knockbacks);
+ const t=e.attackType;
+ $("attackType").value=(t&4)?"long":(t&8)?"omni":(t&2)?"area":"single";
+ const traits=traitBitNames.filter(([bit])=>(e.trait&bit)!==0).map(([,name])=>traitLabelMap[name]||name);
+ $("dbStatus").textContent=`已載入：${e.name}（#${e.id}）｜屬性：${traits.join("、")||"無屬性／特殊"}｜攻擊週期 ${e.frequency}F。攻擊冷卻初值以「攻擊週期－最後段前搖」估算，請自行核對。`;
+ $("dbStatus").className="status ok";
+ calculate();
+}
+let enemyById=new Map();
+async function loadDatabase(){
+ $("dbStatus").textContent="正在連線至公開敵人資料表……";
+ $("dbStatus").className="status";
+ const urls=[
+  "https://raw.githubusercontent.com/battlecatsinfo/battlecatsinfo.github.io/main/data/enemy.tsv",
+  "https://raw.githubusercontent.com/battlecatsinfo/battlecatsinfo.github.io/master/data/enemy.tsv"
+ ];
+ let raw=null,lastError=null;
+ for(const url of urls){
+  try{const res=await fetch(url,{cache:"no-cache"});if(!res.ok)throw new Error(`HTTP ${res.status}`);raw=await res.text();break;}
+  catch(e){lastError=e;}
+ }
+ if(!raw){
+  $("dbStatus").textContent=`資料庫連線失敗（${lastError?.message||"網路錯誤"}）。不影響手動輸入。`;
+  $("dbStatus").className="status bad";return;
+ }
+ const lines=raw.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
+ const header=lines.shift().split("\t"),idx=Object.fromEntries(header.map((h,i)=>[h,i]));
+ const get=(c,k)=>c[idx[k]]??"";
+ const parsed=[];
+ for(const line of lines){
+  const c=line.split("\t"),name=get(c,"name_tw");
+  if(!name)continue;
+  const n=k=>Number(get(c,k)||0);
+  parsed.push({
+   id:n("id"),name,hp:n("health_point"),atk1:n("attack_power_1"),atk2:n("attack_power_2"),atk3:n("attack_power_3"),
+   pre1:n("preswing_1"),pre2:n("preswing_2"),pre3:n("preswing_3"),frequency:n("attack_frequency"),
+   tba:n("time_between_attacks"),backswing:n("backswing"),range:n("range"),speed:n("speed"),
+   trait:n("trait"),attackType:n("attack_type"),knockbacks:n("knockbacks"),abilityCode:get(c,"ability")
+  });
+ }
+ enemyById=new Map(parsed.map(e=>[e.id,e]));
+ $("enemyOptions").innerHTML=parsed.map(e=>`<option value="${escapeHtml(e.name)} (#${e.id})"></option>`).join("");
+ $("dbStatus").textContent=`資料庫載入完成：${parsed.length} 筆有繁中名稱的敵人。可搜尋名稱或 ID。`;
+ $("dbStatus").className="status ok";
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function exportJson(){
+ const output=calculate();
+ const data={
+  project:"貓戰敵人轉我方角色",
+  schemaVersion:1,
+  name:$("unitName").value,
+  basic:{
+   hp:num("hp"),attack:[num("atk1"),num("atk2"),num("atk3")],
+   foreswing:[num("pre1"),num("pre2"),num("pre3")],
+   attackCooldownF:num("attackCooldown"),attackCycleF:num("attackCycle"),
+   range:num("range"),speed:num("speed"),knockbacks:num("knockbacks"),attackType:$("attackType").value
+  },
+  role:$("role").value,strength:num("strength"),abilities:output.abilities,
+  recommendation:{productionCooldownF:output.cooldown,priceChapter1:output.cost,dps:Math.round(output.dps),effectiveHp:Math.round(output.ehp),powerScore:Number(output.score.toFixed(3))}
+ };
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`${($("unitName").value||"enemy-unit").replace(/[\\/:*?"<>|]/g,"_")}.json`;a.click();URL.revokeObjectURL(a.href);
+}
+function resetForm(){
+ ["hp","range","speed","atk1","atk2","atk3","pre1","pre2","pre3","attackCooldown","attackCycle","knockbacks"].forEach((id,i)=>$(id).value=[10000,200,10,1000,0,0,10,0,0,90,100,3][i]);
+ $("unitName").value="新角色";$("attackType").value="area";$("role").value="balanced";$("strength").value="1";$("rounding").value="50";$("customBonus").value=0;
+ document.querySelectorAll("[data-ab],[data-immune]").forEach(cb=>{cb.checked=false;cb.closest(".ability").classList.remove("active");});
+ document.querySelectorAll("[data-param]").forEach(i=>{if(i.tagName==="SELECT")i.selectedIndex=0;else i.value=i.defaultValue;});
+ $("resultState").textContent="已重設";$("outCooldown").textContent="—";$("outCost").textContent="—";$("outDps").textContent="—";$("outEhp").textContent="—";
+ $("detailStats").textContent="計算後會顯示攻擊、體力及能力加權摘要。";$("detailCost").textContent="會同時顯示第二章及第三章的價格參考。";
+}
+buildAbilities();
+$("loadEnemy").addEventListener("click",importEnemy);
+$("reloadDb").addEventListener("click",loadDatabase);
+$("calculate").addEventListener("click",calculate);
+$("exportJson").addEventListener("click",exportJson);
+$("reset").addEventListener("click",resetForm);
+document.querySelectorAll("input,select").forEach(el=>{if(!el.closest(".ability"))el.addEventListener("input",()=>{if($("resultState").textContent!=="尚未計算")calculate();});});
+loadDatabase();
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>貓咪大戰爭｜敵人隨機抽取器</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#192331;--panel2:#202d3c;--line:#344456;--text:#edf3f8;--muted:#9aabba;--accent:#e9a84d;--accent2:#f2c477;--red:#e36c67;--blue:#6c9fd8;--green:#70c4a0}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% -10%,#27384b 0,transparent 38%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:30px 20px 22px;text-align:center;border-bottom:1px solid #2a3949;background:linear-gradient(180deg,#1c2938,#121a24)}
+header .eyebrow{color:var(--accent2);font-size:12px;letter-spacing:3px;font-weight:800}
+header h1{margin:8px 0 7px;font-size:clamp(26px,4vw,38px);letter-spacing:1px}
+header p{margin:0;color:var(--muted);font-size:14px}
+.wrap{width:min(1180px,calc(100% - 28px));margin:22px auto 55px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 17px}
+.stat small{display:block;color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:23px;margin-top:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:15px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}
+.panel h2{font-size:17px;margin:0 0 14px}
+.form-row{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+label.field{display:block;color:var(--muted);font-size:12px}
+input,select,button{font:inherit}
+input[type=search],select{width:100%;margin-top:6px;background:#101923;color:var(--text);border:1px solid #425569;border-radius:9px;padding:11px 12px;outline:none}
+input:focus,select:focus{border-color:var(--accent)}
+.checkline{display:flex;align-items:center;gap:9px;margin:13px 0;color:#d5e0e9;font-size:13px}
+.checkline input{accent-color:var(--accent);width:17px;height:17px}
+.buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:15px}
+button{cursor:pointer;border:1px solid #56677a;border-radius:10px;background:#28394b;color:var(--text);padding:11px 8px;font-weight:750;transition:.15s}
+button:hover{transform:translateY(-1px);border-color:var(--accent);background:#34485c}
+button.primary{background:linear-gradient(135deg,#eab45d,#c98537);border-color:#e9b15e;color:#1d2026}
+button.primary:hover{background:linear-gradient(135deg,#f4c979,#d99547)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.subnote{font-size:12px;color:var(--muted);line-height:1.6;margin:12px 0 0}
+.result-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+.result-head h2{margin:0}
+.result-empty{border:1px dashed #465a6d;border-radius:12px;min-height:148px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:20px;font-size:13px;line-height:1.7}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.enemy-card{background:var(--panel2);border:1px solid #3b4d60;border-radius:12px;padding:10px;min-width:0;overflow:hidden}
+.enemy-card .visual{height:110px;display:flex;align-items:center;justify-content:center;background:#121c27;border-radius:9px;margin-bottom:9px;position:relative}
+.enemy-card img{max-width:100%;max-height:100%;object-fit:contain;image-rendering:auto}
+.enemy-card .visual.no-image:after{content:"👾";font-size:44px;opacity:.75}
+.enemy-card .id{position:absolute;left:7px;top:6px;color:#b7c7d7;font-size:10px;background:#0d141dcc;padding:3px 6px;border-radius:5px}
+.enemy-card h3{font-size:14px;margin:0 0 7px;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:10px;color:#f0d9b3;border:1px solid #846a45;background:#4b3a25;border-radius:20px;padding:3px 7px}
+.section{margin-top:17px}
+.sectionbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.sectionbar h2{font-size:17px;margin:0}
+.pager{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.pager button{padding:7px 10px;font-size:12px}
+.catalog-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.catalog-card{background:var(--panel2);border:1px solid #35485b;border-radius:10px;padding:8px;min-width:0}
+.catalog-card .visual{height:76px;display:flex;align-items:center;justify-content:center;background:#121c27;border-radius:7px;margin-bottom:7px;position:relative}
+.catalog-card img{max-width:100%;max-height:100%;object-fit:contain}
+.catalog-card .visual.no-image:after{content:"👾";font-size:32px;opacity:.7}
+.catalog-card h3{font-size:12px;margin:0 0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.catalog-card .tag{font-size:9px}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:11px}
+.toolbar input{margin:0;flex:1}
+.toolbar select{width:180px;margin:0}
+.history-list{display:flex;flex-wrap:wrap;gap:7px}
+.history-chip{background:#111b26;border:1px solid #35485a;color:#d7e2ed;border-radius:8px;padding:7px 9px;font-size:12px}
+.history-chip span{color:var(--muted);margin-left:4px}
+.history-actions{display:flex;gap:8px}
+.history-actions button{font-size:11px;padding:6px 9px}
+footer{color:#8192a3;text-align:center;font-size:11px;line-height:1.7;margin-top:22px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:20px}}
+@media(max-width:440px){.wrap{width:calc(100% - 18px)}.panel{padding:13px}.form-row{grid-template-columns:1fr}.buttons{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{flex-direction:column;align-items:stretch}.toolbar select{width:100%}.stats{grid-template-columns:repeat(3,1fr)}.stat small{font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">THE BATTLE CATS · ENEMY ARCHIVE</div>
+  <h1>敵人隨機抽取器</h1>
+  <p>從敵人圖鑑中抽出你的下一個對手</p>
+</header>
+<main class="wrap">
+  <section class="stats">
+    <div class="stat"><small>收錄敵人</small><strong id="totalCount">788</strong></div>
+    <div class="stat"><small>目前符合篩選</small><strong id="poolCount">788</strong></div>
+    <div class="stat"><small>本次已抽出</small><strong id="drawnCount">0</strong></div>
+  </section>
+  <div class="layout">
+    <section class="panel">
+      <h2>抽取設定</h2>
+      <div class="form-row">
+        <label class="field">敵人屬性
+          <select id="traitFilter">
+            <option value="all">全部屬性</option>
+            <option value="1">紅色敵人</option>
+            <option value="2">飄浮敵人</option>
+            <option value="4">黑色敵人</option>
+            <option value="8">鋼鐵敵人</option>
+            <option value="16">天使敵人</option>
+            <option value="32">異星戰士</option>
+            <option value="64">不死生物</option>
+            <option value="128">古代種</option>
+            <option value="256">無屬性敵人</option>
+            <option value="512">使徒</option>
+            <option value="1024">魔女</option>
+            <option value="2048">惡魔</option>
+            <option value="4096">道場塔／城堡</option>
+            <option value="8192">超獸</option>
+            <option value="16384">超生命體</option>
+            <option value="32768">超賢者</option>
+            <option value="65536">怪人</option>
+            <option value="none">特殊／無屬性標記</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">搜尋敵人（名稱或 ID）
+        <input id="searchInput" type="search" placeholder="例如：狗仔、噴噴、791">
+      </label>
+      <label class="checkline"><input type="checkbox" id="excludeHistory"> 排除之前抽過的敵人</label>
+      <div class="buttons">
+        <button class="primary" id="drawOne">單抽</button>
+        <button id="drawFive">五連抽</button>
+        <button id="drawTen">十連抽</button>
+        <button id="drawTwenty">二十連抽</button>
+      </div>
+      <p class="subnote">同一輪抽取不會重複。勾選「排除之前抽過的敵人」後，已經抽到過的敵人也不會再次出現。</p>
+    </section>
+    <section class="panel">
+      <div class="result-head"><h2>抽取結果</h2><span id="resultLabel" class="subnote">等待抽取</span></div>
+      <div id="resultArea" class="result-empty">選擇屬性與抽取數量，<br>按下抽取按鈕開始！</div>
+    </section>
+  </div>
+
+  <section class="panel section">
+    <div class="sectionbar">
+      <h2>敵人圖鑑</h2>
+      <div class="pager">
+        <button id="prevPage">上一頁</button>
+        <span id="pageLabel">1 / 1</span>
+        <button id="nextPage">下一頁</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input id="catalogSearch" type="search" placeholder="搜尋圖鑑名稱或敵人 ID">
+      <select id="catalogTrait">
+        <option value="all">全部屬性</option>
+        <option value="1">紅色敵人</option><option value="2">飄浮敵人</option>
+        <option value="4">黑色敵人</option><option value="8">鋼鐵敵人</option>
+        <option value="16">天使敵人</option><option value="32">異星戰士</option>
+        <option value="64">不死生物</option><option value="128">古代種</option>
+        <option value="256">無屬性敵人</option><option value="512">使徒</option>
+        <option value="1024">魔女</option><option value="2048">惡魔</option>
+        <option value="4096">道場塔／城堡</option><option value="8192">超獸</option>
+        <option value="16384">超生命體</option><option value="32768">超賢者</option>
+        <option value="65536">怪人</option><option value="none">特殊／無屬性標記</option>
+      </select>
+    </div>
+    <div id="catalogGrid" class="catalog-grid"></div>
+  </section>
+
+  <section class="panel section">
+    <div class="sectionbar">
+      <h2>抽取紀錄</h2>
+      <div class="history-actions"><button id="copyHistory">複製紀錄</button><button id="clearHistory">清空紀錄</button></div>
+    </div>
+    <div id="historyList" class="history-list"><span class="subnote">目前沒有抽取紀錄。</span></div>
+  </section>
+  <footer>
+    敵人名稱、ID 與屬性整理自公開 Battle Cats Info 敵人資料。資料庫設定標記為台版 15.7；保留少數尚無繁中譯名的原文名稱。<br>
+    敵人圖片由 Battle Cats Info 圖片資料庫載入；抽取機率均等，僅供娛樂，不代表遊戲內關卡出現率。
+  </footer>
+</main>
+<script>
+const RAW_DATA = "0|256|狗仔\n1|256|扭扭蛇\n2|256|團結筷子幫\n3|256|河馬將\n4|1|豬野郎\n5|256|企鵝大哥\n6|256|大猩猩\n7|256|咩咩\n8|1|斑海豹桑\n9|256|澎湃\n10|256|袋拳\n11|1|一角君\n12|256|熊熊老師\n13|256|鱷魚宅宅\n14|1|臭老兔\n15|256|松鼠阿嘎\n16|4|黑熊\n17|3|赤面歌王\n18|2|臉君\n21|256|看板小妹\n22|2|蛾蛾蛾蛾\n23|1|惡之帝王貓彈\n24|2|噴噴老師\n25|256|劍客\n26|256|小暴龍\n27|256|飛踢公主\n28|256|剣士 (第2形態)\n29|256|ガウガウ (第2形態)\n30|256|ケリ姫 (第2形態)\n31|256|師匠\n32|256|鴕鳥愛美惠\n33|256|破壞一族\n34|256|無尾熊球\n35|256|駝背\n36|256|鴨子倫倫\n37|2|眉毛鳥\n38|1|獅豬\n39|256|樹懶賴\n40|256|粥董\n41|256|拉腸狗\n42|256|貴賓\n43|256|鬣狼\n44|256|瀟灑哥\n45|256|狼與少女\n46|4|殺意狗\n47|8|鋼鐵河馬將\n48|1|伊麗莎白2世\n49|3|赤井噴太郎\n50|6|黑色噴噴\n51|4|黑猩猩\n52|4|影子拳擊手\n53|4|黑澤導演\n54|8|超級鋼鐵河馬將\n55|8|10式戰車\n56|8|鋼鐵犀一角\n57|8|鋼鐵熊\n58|8|鋼鐵臉君\n59|8|鋼鐵斑海豹桑\n60|2|幽靈鷙\n61|2|プリンセスカオル\n62|256|企課長\n63|2049|惡魔王聖誕老人\n64|3|赤色旋風\n65|256|河馬開口獅\n66|256|福神\n67|256|熊熊敢死隊\n68|256|猿王\n69|2|白色旋風\n70|6|黑色旋風\n71|8|鋼鐵旋風\n72|2|ニムエ\n73|2|帰化型ニムエ\n74|256|SSS猿王\n75|256|狂亂貓\n76|256|狂亂坦克貓\n77|256|狂亂戰鬥貓\n78|256|狂亂噁心貓\n79|256|狂亂牛貓\n80|2|狂亂鳥貓\n81|256|狂亂魚貓\n82|256|狂亂蜥蜴貓\n83|256|狂亂巨神貓\n84|256|高校教師\n85|5|武者狗仔\n86|8|歌后貓\n87|4|大猩猩女婿\n88|2|賽蕾絲\n89|256|諾諾\n90|256|奧爾加\n91|256|諾倫\n92|256|優依\n93|2|賽拉姆\n94|2|弗舞\n95|256|阿烏拉\n96|2|雷伊\n97|2|飛翼龍\n98|256|癒術士\n99|256|陽傘貴賓\n100|256|比基尼熊熊\n101|1|閻魔王\n102|256|奔跑君\n103|2|幽靈狗仔\n104|2|幽靈扭扭蛇\n105|2|幽靈咩咩\n106|256|煙火職人（高空）\n107|256|煙火職人（低空）\n108|256|戰鬥肌熊\n109|256|企仙人\n110|256|拉腸狗老師\n111|1|豬狗仔\n112|16|天使旋風\n113|16|河馬將天使\n114|16|加百列天使\n115|16|落猩天使\n116|8|天使愛好家\n117|256|壁犬\n118|1|紅髮扭扭蛇\n119|16|生化魚鈴木\n120|8|お祝いケーキわんこ\n121|4|ドラリー魔法使い\n122|4|ドラリー剣士\n123|2|背負・和平・鴿\n124|4|黑色破壞一族\n125|16|天使斯雷普尼爾\n126|8|日出狗仔\n127|2|猛男貓\n128|256|舞者貓\n129|256|Hyper Mr.\n130|256|極上緊縛貓\n131|4|暗黑姊\n132|256|重機C・A・T\n133|256|害羞貓\n134|256|單輪車貓\n135|2|飛天忍者貓\n136|256|骷髏貓\n137|256|西點師傅\n138|256|貓飯糰\n139|256|ＡＭＩＧＯ貓\n140|256|兜襠布貓\n141|1|綾小路 翔\n142|256|早乙女 光\n143|256|西園寺 瞳\n144|256|星グランマニエ\n145|256|白鳥松竹梅\n146|256|浪子漢\n147|8|鋼鐵狗仔\n148|1|小戰士貓彈\n149|4|松黑藏\n150|2|工房曼波魚\n151|2|曼波魚王\n152|2|歌后曼波魚崎A・Y・U\n153|1|巨大擬濱蟹\n154|2|沙丁魚\n155|2|烏賊\n156|256|快閃無尾熊\n157|256|Droid春\n158|256|拓也\n159|2|小雪\n160|16|天使小雞\n161|256|極道にゃんこ\n162|256|ヤクザヴァンパイア\n163|256|哈爾修特\n164|2|可納莉亞\n165|256|阿洛伊斯\n166|256|喵化癒術士\n167|32|汪仔星人\n168|32|鱷星宅宅\n169|32|河馬星人\n170|32|斑海星人\n171|34|蛾星女神\n172|32|眼猴星人\n173|32|寄居星人\n174|34|臉星人\n175|32|熊星人\n176|34|破壞生物異星海蝶\n177|32|豬大哥\n178|32|伊麗莎白56世\n179|34|異星旋風\n180|32|銀河貓彈\n181|34|反叛的瓦爾基麗貓\n182|32|異星袋拳\n183|32|CyberX\n184|32|異星貴賓\n185|1|豪豬教授\n186|8|1億1111萬下載紀念蛋糕狗仔\n187|2|リオレウス\n188|2|リオレイア\n189|256|火星人\n190|256|惡魔化身・莫丁\n191|256|艾倫‧歐尼爾\n192|256|馬可\n193|256|SV-001\n194|256|超巨型戰車\n195|256|木星王者\n196|2|海德\n197|256|南瓜狗仔\n198|2|眉毛伯爵\n199|2|黑蝙蝠\n200|2|光の神徒ヴァルキリー\n201|2|神徒ブリュンヒルデ\n202|2|神徒スルズ\n203|2|豊穣の女神フレイヤ\n204|256|軍神オーディン\n205|1|披著水豚皮的水豚\n206|1|戰鬥無尾熊球\n207|2|燕梓南\n208|34|小魷\n209|32|羊駝背\n210|32|善哉\n211|34|寄生噴噴\n212|34|暴走姆特貓\n213|1|聖誕紅粥董\n214|256|劍士\n215|256|騎馬兵\n216|256|阿修羅\n217|2|戰鬥熱氣球\n218|2|龍騎士\n219|256|萌貓女\n220|256|獨眼藍胖\n221|256|巨魔像\n222|256|明王劍士\n223|256|勇猛黑騎兵\n224|256|羅睺阿修羅\n225|2|UFO戰鬥熱氣球\n226|2|火龍騎士\n227|256|虛擬萌貓女\n228|256|時空獨眼藍胖\n229|256|火山巨魔像\n230|256|囚犯貓\n231|256|紳士貓同盟\n232|16|斷罪天使海蝶\n233|2|神燈貓\n234|256|摔角女貓\n235|256|鼴小龍\n236|2|颶風旋風\n237|256|ニャームス\n238|256|ポチ\n239|256|クロミ\n240|256|せつ子\n241|256|ねば～る君\n242|256|大狂亂摩西根貓\n243|256|大狂亂橡皮貓\n244|256|大狂亂暗黑貓\n245|256|大狂亂筋肉美腿貓\n246|256|大狂亂獅子貓\n247|2|大狂亂天空之貓\n248|256|大狂亂島貓\n249|256|大狂亂龍王貓\n250|256|大狂亂賈拉米貓\n251|2|超越熱吻之戀\n252|256|大草原太太\n253|256|總機的ＯＬ\n254|16|天使先生\n255|5|大嘴武哥\n256|4|必殺達也\n257|256|吉娃娃伯爵\n258|256|狗仔紅帽咪娜\n259|256|拓也與美腿小雪\n260|256|風箏貓\n261|16|天使野豬\n262|256|太鼓狗仔\n263|256|坑錢一族\n264|256|菇菇\n265|256|剛拳貓Ｇ\n266|256|小光\n267|1|般若我王\n268|8|やぐらわんこ\n269|256|ふてニャン\n270|256|倒棒貓\n271|34|森蜜子\n272|2|小噴噴\n273|1024|玫瑰園魔女\n274|1024|零食的魔女・執著\n275|1024|零食的魔女\n276|1024|箱的魔女和手下\n277|1024|魔女之夜\n278|256|丘比\n279|256|火舞貓\n280|4|黑暗野豬\n281|256|文化祭看板小妹\n282|256|促銷妹小雞\n283|4096|道場木人樁城堡\n284|64|不死狗仔\n285|64|不死扭扭蛇\n286|64|不死河馬將\n287|64|不死豬野郎\n288|64|不死企鵝大哥Z\n289|64|不死大猩猩\n290|64|不死斑海豹桑\n291|64|不死袋拳\n292|64|不死鱷魚\n293|64|墓手太郎\n294|64|不死旋風\n295|256|聖誕樹幹蛋糕貓\n296|8|歌后貓EX\n297|8|週年紀念蛋糕狗仔\n298|4096|テレビちゃん城\n299|2|W（小）\n300|2|W（中）\n301|2|W（大）\n302|256|ネコ博士\n303|64|墓手花子\n304|64|不死大鯢\n305|8|PIKO太郎\n306|256|澎湃猛獁\n307|256|冰牆狗仔\n308|2|雪球\n309|64|棺材狗\n310|64|凹凸駝背\n311|4|殺意貓\n312|0|殺意貓塔\n313|8|三原慧悟\n314|4|クロウサギ\n315|0|波動塔\n316|64|犬武者 武藏\n317|64|亡者肥普\n318|256|海豚姑娘\n319|2|奇蹟調和莫比烏斯\n320|256|猛進大叛徒貝利亞\n321|2|幸福連鎖哈皮100\n322|256|小小摩西根貓\n323|256|小小橡皮貓\n324|256|小小暗黑貓\n325|256|小小筋肉美腿貓\n326|256|小小獅子貓\n327|2|小小天空之貓\n328|256|小小島貓\n329|256|小小龍王貓\n330|256|小小賈拉米貓\n331|256|復活節大鴨\n332|256|復活節臭老兔\n333|0|摩艾石像\n334|256|婚紗飛踢公主\n335|256|熟睡的飛踢睡美人\n336|256|黃金狗仔\n337|256|金河馬將\n338|8|鴕鳥愛黃金\n339|2|失去世界的小雪\n340|16|炸烏賊天使\n341|1|紅色鼻涕蟲\n342|4|黑色鼻涕蟲\n343|16|天使鼻涕蟲\n344|256|貓咪賽車G\n345|256|跆拳貓ＳＰ\n346|256|貓咪與梅露可\n347|256|貓咪推推\n348|2|奧爾托斯\n349|2|米希利亞\n350|2|留姬\n351|256|來盤蛋黃哥\n352|256|焦糖布丁蛋黃哥\n353|256|蛋黃人軍團\n354|256|貓咪仙人\n355|256|蛙助\n356|256|書呆子大猩猩\n357|256|にゃんこバーガーセット\n358|8|鋼鐵扭扭蛇\n359|8|離群樹懶賴\n360|32|精英汪仔星人\n361|32|宙星・企鵝大哥\n362|32|宙猩將軍\n363|32|澎湃媽\n364|32|巨匠\n365|32|鼴鼠隊長\n366|34|宙星生化魚\n367|2|神\n368|256|Saber\n369|256|Lancer\n370|256|Archer\n371|256|Rider\n372|256|Gilgamesh\n373|256|遠坂凜\n374|256|伊莉雅蘇菲爾\n375|48|大夢君\n376|8|週年紀念蛋糕狗仔\n377|32|超級異星旋風\n378|4096|週年紀念木人樁城堡\n379|16|飛天小豬\n380|256|神秘假面烏拉拉\n381|256|貓塚花凜\n382|256|紺野美崎\n383|256|虹谷彩理\n384|256|片桐戀\n385|256|ゲドーくん\n386|0|ダイジョーブ博士城\n387|1|火馬\n388|32|激動咩咩\n389|1|及格野郎\n390|256|臘腸狗與機關槍\n391|256|懶得鳥\n392|512|第4使徒\n393|512|第6使徒\n394|512|第9使徒\n395|512|第10使徒\n396|256|狂亂萌貓\n397|256|狂亂偶像萌貓\n398|256|螢光棒幫\n399|256|POKOTA\n400|256|OVIS\n401|256|COCO\n402|256|太秦萌＆わんこ\n403|256|松賀咲＆わんこ\n404|256|小野ミサ＆わんこ\n405|2|傳奇噴噴Ω\n406|128|真傳奇噴噴\n407|128|古代狗仔\n408|2|狂亂的小雪\n409|256|蛋黃機器貓\n410|256|班尼迪克蛋黃貓\n411|32|猩好男人\n412|128|古代松鼠\n413|128|古代犀聖\n414|130|古代蠶舌蛾\n415|256|賤萌熊\n416|4|奈美黑\n417|32|快豚星人\n418|32|食蛙星人\n419|256|神（認真）\n420|128|古代眼鏡猴人\n421|16|大天使俄勒方特\n422|1|紅獄肌熊\n423|130|古頭王\n424|128|鴕鳥老黛麗\n425|64|跑到死太郎\n426|1|職權騷擾一族部長\n427|64|科熊怪人\n428|64|玉米鬚豬\n429|1024|胡桃鉗魔女\n430|32|宇宙聖誕老人\n431|4|愛作夢的貘\n434|2|獅子姐妹\n435|8|週年紀念蛋糕狗仔\n436|4096|週年紀念木人樁城堡\n437|4|招福卷狗\n438|128|古代旋風\n439|1|小獅豬\n440|119|彩虹熊熊敢死隊\n441|256|Saber Alter\n442|256|清純女老師\n443|32|邪星小旋風\n444|32|花園鰻5兄弟\n445|32|六角龍邪\n446|256|終極千兆宏偉神\n447|34|議事阻撓邪星貓\n448|256|偶像三原&貓咪\n449|8|柏餅2.0\n450|128|土偶喵丸\n451|256|麻吉貓&貓咪旅行團\n452|256|超級惡魔\n453|256|撒旦瑪利亞\n454|2|神奇瑪利亞\n455|256|魔肖猊玀\n456|16|首領洛可可\n457|256|軟糖貓\n458|256|きたろう\n459|256|目玉おやじ\n460|256|ねこ娘\n461|256|佳乃與蒼真\n462|2|ゲキリンチー\n463|256|ジャッジメント\n464|512|EVA第13號機 疑似進化\n465|256|HAPPI\n466|256|HAPPI&麻吉貓&貓咪\n467|256|貓化巧克力\n468|64|不死小雞\n469|64|驚悚幫\n470|256|戽斗狗仔\n471|256|戽斗大猩猩\n472|2|戽斗臉君\n473|256|戽斗獅子\n474|256|戽斗老虎\n475|256|戽斗熊貓\n476|1|點陣英雄\n477|128|河潤豚\n478|8|小蛋糕狗仔\n479|32|超新星鐵砲\n480|256|隆\n481|256|春麗\n482|256|蓋爾\n483|1|桑吉爾夫\n484|256|布蘭卡\n485|256|塔爾錫\n486|1|肯\n487|0|車\n488|4|豪鬼\n489|8|週年紀念蛋糕狗仔\n490|4096|週年紀念木人樁城堡\n491|5|阿龜我王\n492|16|聖者波普\n493|130|太古蜜江\n494|256|鼠年狗仔\n495|256|妖怪河童Jr.\n496|128|巨狼與烏爾斯\n497|8|鋼鐵終結鱷\n498|2|毒火雞\n499|16385|巨大斑海豹桑\n500|2|初音未來\n501|2|櫻花未來\n502|2|鏡音鈴&連\n503|256|初音狗仔\n504|256|初音猩猩\n505|256|初音熊熊\n506|32|綺羅星汪汪\n507|2|梅西耶\n508|2|ネコ焼そばU.F.O.\n509|2|ネコ焼そばカオル君\n510|16388|巨象黑藏\n511|64|死靈妖精海蝶\n512|64|迷你不死旋風\n513|16|天使多維爾\n514|256|愛假哭的貘\n515|16386|巨蛾蛾蛾\n516|256|達人烏嚕哩\n517|8|鋼鐵無尾熊球\n518|16|超級宙斯\n519|16|巫師汗\n520|16|耶穌大力士\n521|97|約翰藍龍\n522|0|詛咒塔\n523|8|生日紀念蛋糕\n524|0|烈波塔\n525|16416|巨大河馬星人\n526|128|異弟:Re\n527|66|紫骨不死燕\n528|256|E. HONDA\n529|256|拜森\n530|256|巴洛克\n531|256|沙卡特\n532|2|貝卡\n533|8|週年紀念蛋糕狗仔\n534|4096|週年紀念木人樁城堡\n535|128|惡之貓帝王\n536|2|巡音流歌\n537|256|牛年狗仔\n538|256|飛機頭豬\n539|4|巧克力狗仔\n540|2|雪初音\n541|1|狐兵衛\n542|256|早乙女亂馬\n543|256|天道茜\n544|256|響良牙\n545|256|珊璞\n546|256|沐絲\n547|256|魚尾石\n548|256|威化餅貓BIG\n549|8196|憤怒的黑猩猩\n550|256|巨大生物哥吉拉\n551|128|古神炎多龍\n552|2048|惡魔狗仔哥\n553|2048|惡魔扭扭蛇\n554|2048|惡魔三兄弟\n555|2048|惡魔企鵝大哥\n556|2048|惡魔大猩猩\n557|2048|惡魔澎湃\n558|2048|惡魔熊熊閣下\n559|2048|魔我王\n560|2048|惡魔大旋風\n561|2048|邪惡貓咪\n562|2048|邪惡坦克貓\n563|2048|邪惡戰鬥貓\n564|2048|邪惡噁心貓（佔位符）\n565|2048|邪惡牛貓（佔位符）\n566|2048|邪惡鳥貓（佔位符）\n567|2048|邪惡魚貓（佔位符）\n568|2048|邪惡蜥蜴貓（佔位符）\n569|2048|邪惡巨神貓（佔位符）\n570|2048|神官瑪魔\n571|2048|大神官瑪魔\n572|2048|破壞神邪根德\n573|2048|受操控的貓咪女王\n574|0|惡魔塔\n575|0|損毀的惡魔塔\n576|256|大球（白色）\n577|1|大球（紅色）\n578|8|大球（鋼鐵）\n579|256|孵化者\n580|256|陣風（白色）\n581|1|陣風（紅色）\n582|4|陣風（黑色）\n583|2048|魚尾石惡魔\n584|2048|惡魔接待員\n585|2048|惡魔法老8號\n586|2048|惡夜馴鹿\n587|2048|惡魔達也\n588|2048|惡魔無尾熊球\n589|128|假面的貓咪仙人\n592|1|紅鬣狼G\n593|16400|特大號大天使\n594|16448|巨大企鵝大哥Z\n595|256|虎年狗仔\n596|256|耐耐\n597|256|艾米莉亞\n598|1|煙火球\n599|8320|超古獸納拉\n600|64|不死的水豚\n601|0|秘密暗戀基地\n602|0|告白聖地\n603|8448|野生狗仔\n604|8193|超鳥獸鴨子喬\n605|8194|超龍獸眉毛角鴞\n606|8224|超甲獸寄居剪刀手\n607|16385|巨大臭老兔\n608|256|小小狗仔\n609|130|古兵器生化魚\n610|10240|超棘獸樹懶魔\n611|8196|超闇獸水鴨喬\n612|128|埴輪狗狗\n613|8208|超天獸金猩王\n614|8256|超爆獸不死蟻\n615|16400|大天使小海蝶\n616|128|貓神面烏拉拉\n617|256|三雲修&狗仔\n618|256|空閑由真&狗仔\n619|256|莫爾默德\n620|1|紅莫爾默德\n621|4|黑莫爾默德\n622|256|櫻\n623|256|路克\n624|8448|超翼獸起源小雞\n626|4096|週年紀念木人樁城堡\n627|8320|超古獸摩鴨喬\n628|8320|超猿獸露薩\n629|16512|超生命體傑洛露薩\n630|2|異界阻撓貓\n631|256|兔年狗仔\n632|0|起源的覺醒塔\n633|4|殺意坦克貓\n634|10240|超舌獸長舌大師\n635|256|彩蛋貓之３\n636|2048|艷魔貴賓\n637|18432|巨大三惡魔\n638|2|迷你白色旋風\n639|8193|超炎獸提歐尼爾\n640|8224|超豬獸小朱\n641|8448|超象獸澎澎歐\n642|2048|大魔王貓彈\n643|256|大魔導士迷魔\n645|8|週年紀念木人樁城堡\n646|2|紅髮小雪貓\n647|256|EVA第13號機\n648|0|小丑塔\n649|16|聖天極破壞一族\n650|8320|超爆獸恐暴約翰\n651|8|真嗣塔\n652|8258|超魚獸不死燈魚\n653|256|爸氣妖怪河童\n654|16640|機械咩咩\n655|8196|超牙獸鱷魚雷克斯\n656|2|初音未來 16th\n657|0|運動會塔\n658|16|迷你天使旋風\n659|8194|超禍獸真格利昂\n660|2048|極惡摩西根貓\n661|2048|極惡橡皮貓\n662|2048|極惡暗黑貓\n663|2048|極惡筋肉美腿貓\n664|2048|極惡獅子貓\n665|2048|極惡天空之貓\n666|2048|極惡島貓\n667|2048|極惡龍王貓\n668|2048|極惡賈拉米貓\n669|0|XP罐城堡\n670|2|大王の化身\n671|8|わんわん大王\n672|8|週年紀念蛋糕狗仔\n673|4096|週年紀念木人樁城堡\n674|128|貓咪神面烏嚕哩\n675|2|太陽神羅卡\n676|256|龍年狗仔\n677|32770|論之賢者蘇拉格底\n678|0|殺意戰鬥貓塔\n679|33024|名賢狗仔\n680|32784|天使眼鏡猴人\n681|4096|小心射程木人樁城堡\n682|32772|黑暗杜賓\n683|16512|大型陶器埴輪巨犬\n684|2|謎の厄災\n685|2|操られしわんわん大王\n686|2|染香綺狐 ‧ 妲己\n687|256|瘋頭\n688|256|緋村劍心\n689|256|相樂左之助\n690|256|四乃森蒼紫\n691|256|齋藤一\n692|32769|KO博士袋拳\n693|4096|小心波動木人樁城堡\n694|32800|鬣老狼G\n695|256|原木\n696|256|大石頭\n697|34816|魔王燕\n698|32832|不死老鴕鳥\n699|32896|生命賢者Dr. 諾瓦\n700|128|異弟:Ne\n701|256|打飯貓\n702|256|足輕狗仔\n703|2|武將臉君\n704|1|武將貓彈\n705|5|武將般若我王\n706|2|武將噴噴\n707|2|反叛的戰國魔王・織田信長\n708|8|12周年記念ケーキわんこ\n709|4096|汎用周年木人城\n710|0|貓咪檢定城\n711|256|蛇年狗仔\n712|4|神秘雪山\n713|32774|眉毛角鴞博士\n714|8224|超拳獸超派噴噴\n715|32896|遠古虎鯨\n716|2|瓦爾基麗貓・聖\n717|2|覺醒姆特貓\n718|256|巧克力驚奇蛋貓\n719|4|殺意噁心貓\n720|4096|本能珠珠塔\n721|4|培鴨艦長\n722|1|赤臉河豚\n723|32|仙女鴕鳥長\n724|256|範馬刃牙\n725|256|烈海王\n726|256|花山薰\n727|256|愚地克巳\n728|256|傑克・範馬\n729|32769|理之賢者扭頓\n730|256|索尼克\n731|2|塔爾斯\n732|1|納克魯斯\n733|4|夏特\n734|0|ゴールプレート城\n735|32784|天使魯斯\n736|256|熱帶狗仔\n737|256|熱帶海獺\n738|0|呼喚風雨陽傘城堡\n739|4096|小心停止木人樁城堡\n740|256|EVA量產機\n741|256|桑拿達人無尾熊\n742|256|大煙火職人\n743|16400|巨大生化魚鈴木\n744|64|拉腸不死狗\n745|4|漆黑犰狳\n746|256|ネコ店長＆ネコ店員\n748|256|倩咪\n749|256|蛛俐\n750|65537|怪人狗仔\n751|67584|惡麗莎白\n752|65540|企鵝夫人\n753|65539|顏面男爵\n754|65539|巨顏男爵\n755|65540|恐怖無尾熊球夫人\n756|65540|大恐怖無尾熊球夫人\n757|67584|極惡大帝瓦爾魔恩\n758|67584|超極惡大帝瓦爾魔恩\n759|8|13週年紀念蛋糕狗仔\n760|256|馬年狗仔\n761|256|累\n762|256|魘夢\n763|256|猗窩座\n764|256|鬼化狗仔\n765|256|鬼化大猩猩\n766|256|鬼化熊熊老師\n767|0|鬼滅之刃塔\n768|1|臉紅澎湃\n769|2053|三頭鴕鳥\n770|6|殺意牛鳥貓\n771|2|黃金臉君\n772|32800|淘之賢者達而文\n773|256|にゃんこ村のネコ\n774|0|いたずらウッディ\n775|256|操られしシルバーにゃんこ\n776|2|操られしゴールドにゃんこ\n777|65552|魅惑の魔導士ヴィボーン\n778|4|真Assassin\n779|256|Inky狗仔\n780|256|Clyde大猩猩\n781|256|Pinky熊熊老師\n782|1|Blinky無尾熊球\n783|256|巨大PAC-MAN\n786|34816|惡魔海蝶卿\n788|256|悠久山安慈\n789|256|瀬田宗次郎\n790|256|志々雄真実\n791|256|比古清十郎\n792|2|ミニハリケーンサイクロン\n793|256|看守わんこ\n794|2|警戒看守カオル君\n795|256|看守長ビッグワン\n796|1|看守帝王ニャンダム\n797|256|主任看守セレブ\n798|2|鉄拳看守ぶんぶん\n799|8|14周年記念ケーキわんこ";
+const TRAITS = [
+  [1,"紅色"],[2,"飄浮"],[4,"黑色"],[8,"鋼鐵"],[16,"天使"],[32,"異星"],
+  [64,"不死"],[128,"古代種"],[256,"無屬性"],[512,"使徒"],[1024,"魔女"],
+  [2048,"惡魔"],[4096,"道場塔"],[8192,"超獸"],[16384,"超生命體"],
+  [32768,"超賢者"],[65536,"怪人"]
+];
+const enemies = RAW_DATA.split("\n").filter(Boolean).map(line=>{
+  const [id,trait,name] = line.split("|");
+  return {id:Number(id),trait:Number(trait),name};
+});
+const $ = id => document.getElementById(id);
+const HISTORY_KEY = "battlecats_enemy_draw_history_v1";
+let history = [];
+try { history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); if(!Array.isArray(history)) history=[]; } catch(e) { history=[]; }
+let drawnThisSession = [];
+let currentPage = 1;
+const PAGE_SIZE = 30;
+function saveHistory(){ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(-400)));}catch(e){} }
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function traitNames(mask){
+  const found=TRAITS.filter(([bit])=>(mask&bit)!==0).map(([,name])=>name);
+  return found.length?found:["特殊敵人"];
+}
+function traitLabel(mask){return traitNames(mask).join("・");}
+function imgUrl(id){return `https://battlecatsinfo.github.io/img/e/${id}/0.png`;}
+function imageMarkup(enemy,extraClass=""){
+  return `<div class="visual ${extraClass}"><span class="id">#${enemy.id}</span><img loading="lazy" src="${imgUrl(enemy.id)}" alt="${escapeHtml(enemy.name)}" onerror="this.style.display='none';this.parentElement.classList.add('no-image')"></div>`;
+}
+function enemyCard(enemy){
+  return `<article class="enemy-card">${imageMarkup(enemy)}<h3>${escapeHtml(enemy.name)}</h3><div class="tags">${traitNames(enemy.trait).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join("")}</div></article>`;
+}
+function catalogCard(enemy){
+  return `<article class="catalog-card">${imageMarkup(enemy)}<h3 title="${escapeHtml(enemy.name)}">${escapeHtml(enemy.name)}</h3><div class="tags"><span class="tag">${escapeHtml(traitLabel(enemy.trait))}</span></div></article>`;
+}
+function getFilteredPool(){
+  const trait=$("traitFilter").value, q=$("searchInput").value.trim().toLowerCase();
+  return enemies.filter(e=>{
+    const traitOK=trait==="all"||(trait==="none"?e.trait===0:(e.trait&Number(trait))!==0);
+    const textOK=!q||e.name.toLowerCase().includes(q)||String(e.id)===q;
+    return traitOK&&textOK;
+  });
+}
+function updateCounts(){
+  $("totalCount").textContent=enemies.length;
+  $("poolCount").textContent=getFilteredPool().length;
+  $("drawnCount").textContent=drawnThisSession.length;
+}
+function randomSample(items,n){
+  const a=items.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a.slice(0,Math.min(n,a.length));
+}
+function draw(n){
+  let pool=getFilteredPool();
+  if($("excludeHistory").checked){
+    const seen=new Set(history.map(x=>x.id));
+    pool=pool.filter(e=>!seen.has(e.id));
+  }
+  const picked=randomSample(pool,n);
+  if(!picked.length){
+    $("resultArea").className="result-empty";
+    $("resultArea").textContent="目前條件下沒有可抽取的敵人。請更改屬性、搜尋條件，或取消排除已抽取敵人。";
+    $("resultLabel").textContent="沒有可抽取項目";
+    return;
+  }
+  drawnThisSession.push(...picked);
+  const stamp=new Date().toLocaleString("zh-TW",{hour12:false});
+  picked.forEach(e=>history.push({id:e.id,name:e.name,trait:e.trait,time:stamp}));
+  saveHistory();
+  $("resultArea").className="cards";
+  $("resultArea").innerHTML=picked.map(enemyCard).join("");
+  $("resultLabel").textContent=`抽出 ${picked.length} 隻`;
+  renderHistory();
+  updateCounts();
+}
+function renderCatalog(){
+  const q=$("catalogSearch").value.trim().toLowerCase(),trait=$("catalogTrait").value;
+  const data=enemies.filter(e=>{
+    const textOK=!q||e.name.toLowerCase().includes(q)||String(e.id)===q;
+    const traitOK=trait==="all"||(trait==="none"?e.trait===0:(e.trait&Number(trait))!==0);
+    return textOK&&traitOK;
+  });
+  const pages=Math.max(1,Math.ceil(data.length/PAGE_SIZE));
+  currentPage=Math.min(Math.max(currentPage,1),pages);
+  const start=(currentPage-1)*PAGE_SIZE;
+  $("catalogGrid").innerHTML=data.slice(start,start+PAGE_SIZE).map(catalogCard).join("");
+  $("pageLabel").textContent=`${currentPage} / ${pages}（${data.length} 筆）`;
+  $("prevPage").disabled=currentPage<=1;
+  $("nextPage").disabled=currentPage>=pages;
+}
+function renderHistory(){
+  $("historyList").innerHTML=history.length
+    ?history.slice(-60).reverse().map(x=>`<div class="history-chip">${escapeHtml(x.name)} <span>#${x.id}</span></div>`).join("")
+    :'<span class="subnote">目前沒有抽取紀錄。</span>';
+}
+function copyHistory(){
+  const text=history.slice(-200).map((x,i)=>`${i+1}. ${x.name}（#${x.id}）｜${traitLabel(x.trait)}｜${x.time}`).join("\n");
+  if(!text){alert("目前沒有抽取紀錄。");return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>alert("已複製抽取紀錄。")).catch(()=>alert(text));}
+  else{alert(text);}
+}
+$("drawOne").addEventListener("click",()=>draw(1));
+$("drawFive").addEventListener("click",()=>draw(5));
+$("drawTen").addEventListener("click",()=>draw(10));
+$("drawTwenty").addEventListener("click",()=>draw(20));
+$("traitFilter").addEventListener("change",updateCounts);
+$("searchInput").addEventListener("input",updateCounts);
+$("catalogSearch").addEventListener("input",()=>{currentPage=1;renderCatalog();});
+$("catalogTrait").addEventListener("change",()=>{currentPage=1;renderCatalog();});
+$("prevPage").addEventListener("click",()=>{currentPage--;renderCatalog();});
+$("nextPage").addEventListener("click",()=>{currentPage++;renderCatalog();});
+$("clearHistory").addEventListener("click",()=>{
+  if(!history.length)return;
+  if(confirm("確定清空所有抽取紀錄？")){history=[];drawnThisSession=[];saveHistory();renderHistory();updateCounts();}
+});
+$("copyHistory").addEventListener("click",copyHistory);
+$("excludeHistory").addEventListener("change",updateCounts);
+$("totalCount").textContent=enemies.length;
+updateCounts();renderCatalog();renderHistory();
+</script>
+</body>
+</html>

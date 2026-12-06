@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111923">
+  <meta name="description" content="貓咪大戰爭角色與敵人抽取、敵人轉我方角色數值平衡工具。">
+  <title>貓戰實驗室｜Battle Cats Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101720;
+      --panel: #192431;
+      --panel2: #202e3d;
+      --line: #344658;
+      --text: #edf3f8;
+      --muted: #9cabb9;
+      --gold: #e8ae5b;
+      --gold2: #f4cb86;
+      --blue: #80b3e7;
+      --green: #79c6a2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 15% -10%, rgba(71,103,132,.30), transparent 38%),
+        radial-gradient(ellipse at 100% 35%, rgba(121,86,49,.12), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    .topbar {
+      border-bottom: 1px solid #2c3b4b;
+      background: rgba(16,23,32,.88);
+      backdrop-filter: blur(12px);
+    }
+    .topbar-inner, main, footer { width: min(1080px, calc(100% - 30px)); margin: auto; }
+    .topbar-inner { height: 62px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:850; letter-spacing:.5px; }
+    .brand-mark { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(145deg,#f4c879,#b97834); color:#1a2028; font-size:20px; box-shadow:0 4px 18px #0005; }
+    .brand small { display:block; color:var(--muted); font-size:9px; letter-spacing:2px; font-weight:700; margin-top:1px; }
+    .nav { display:flex; gap:16px; color:#bdc9d4; font-size:12px; }
+    .nav a:hover { color:var(--gold2); }
+    .hero { padding:55px 0 34px; text-align:center; }
+    .eyebrow { color:var(--gold2); font-size:11px; font-weight:850; letter-spacing:4px; }
+    h1 { font-size:clamp(32px,6vw,54px); margin:12px 0 10px; line-height:1.1; letter-spacing:1px; }
+    .hero p { color:var(--muted); line-height:1.8; font-size:14px; max-width:620px; margin:0 auto; }
+    .hero-stats { display:flex; justify-content:center; gap:9px; flex-wrap:wrap; margin-top:24px; }
+    .stat { border:1px solid #3a4c5f; background:#182432b8; border-radius:30px; padding:7px 12px; font-size:11px; color:#d8e2eb; }
+    .stat b { color:var(--gold2); margin-right:4px; }
+    .section-head { display:flex; justify-content:space-between; align-items:end; gap:15px; margin:21px 0 14px; }
+    .section-head h2 { margin:0; font-size:18px; }
+    .section-head p { color:var(--muted); margin:0; font-size:11px; }
+    .tools { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+    .tool {
+      position:relative; overflow:hidden; display:flex; flex-direction:column; min-height:260px;
+      padding:18px; border:1px solid var(--line); border-radius:15px;
+      background:linear-gradient(155deg,rgba(37,53,70,.96),rgba(24,35,48,.98));
+      transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+    }
+    .tool:hover { transform:translateY(-3px); border-color:#a7804c; box-shadow:0 12px 32px #0003; }
+    .tool:before { content:""; position:absolute; width:150px; height:150px; right:-65px; top:-65px; border-radius:50%; background:var(--glow,#e5ad5b); opacity:.09; filter:blur(3px); }
+    .tool-icon { width:52px; height:52px; display:grid; place-items:center; background:#101923; border:1px solid #3a4c5e; border-radius:13px; font-size:29px; margin-bottom:15px; }
+    .tool h3 { margin:0 0 8px; font-size:17px; }
+    .tool p { color:var(--muted); font-size:12px; line-height:1.7; margin:0 0 14px; flex:1; }
+    .tool-meta { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+    .pill { font-size:10px; color:#c5d4e1; border:1px solid #405467; background:#172330; border-radius:20px; padding:4px 8px; }
+    .open { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:9px; background:#293b4d; border:1px solid #52677d; font-size:12px; font-weight:800; }
+    .tool:hover .open { background:#354c62; border-color:var(--gold); }
+    .open span:last-child { color:var(--gold2); font-size:18px; }
+    .workflow { margin-top:22px; border:1px solid var(--line); border-radius:14px; padding:17px 18px; background:#17222e; }
+    .workflow h2 { font-size:16px; margin:0 0 13px; }
+    .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .step { display:flex; gap:10px; align-items:flex-start; color:#bdc9d4; font-size:11px; line-height:1.6; }
+    .step b { flex:0 0 25px; height:25px; display:grid; place-items:center; border-radius:8px; background:#3b3022; color:var(--gold2); }
+    .publish { margin-top:14px; border:1px solid #35485b; border-radius:13px; padding:15px 17px; background:#141e29; }
+    .publish h2 { margin:0 0 7px; font-size:14px; }
+    .publish p { margin:0; color:var(--muted); font-size:11px; line-height:1.7; }
+    code { color:#f0ca8b; background:#0c141d; border:1px solid #344658; padding:2px 5px; border-radius:5px; }
+    footer { padding:24px 0 30px; text-align:center; color:#8192a3; font-size:10px; line-height:1.8; }
+    @media(max-width:800px) { .tools { grid-template-columns:1fr 1fr; } .tool:last-child { grid-column:span 2; min-height:220px; } }
+    @media(max-width:560px) { .topbar-inner,main,footer { width:calc(100% - 22px); } .topbar-inner { height:56px; } .nav { gap:10px; font-size:10px; } .hero { padding:42px 0 25px; } .tools { grid-template-columns:1fr; } .tool:last-child { grid-column:auto; } .tool { min-height:220px; } .steps { grid-template-columns:1fr; } .section-head { align-items:start; flex-direction:column; gap:5px; } }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html" aria-label="貓戰實驗室首頁">
+        <span class="brand-mark">🐾</span>
+        <span>貓戰實驗室<small>BATTLE CATS LAB</small></span>
+      </a>
+      <nav class="nav" aria-label="主要導覽">
+        <a href="#tools">工具列表</a>
+        <a href="#workflow">企劃流程</a>
+        <a href="#publish">網站部署</a>
+      </nav>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">THE BATTLE CATS · FAN PROJECT</div>
+      <h1>貓戰實驗室</h1>
+      <p>從角色抽取、敵人圖鑑，到把敵人改造成我方角色。集中管理本企劃的抽取工具與角色數值設計工具。</p>
+      <div class="hero-stats">
+        <span class="stat"><b>3</b>項開發工具</span>
+        <span class="stat"><b>抽取</b>角色與敵人</span>
+        <span class="stat"><b>設計</b>敵人轉我方角色</span>
+      </div>
+    </section>
+
+    <section id="tools">
+      <div class="section-head">
+        <h2>工具入口</h2>
+        <p>點選即可開啟對應工具</p>
+      </div>
+      <div class="tools">
+        <a class="tool" href="./貓戰隨機角色抽取器.html" style="--glow:#e9ad54">
+          <div class="tool-icon">🐱</div>
+          <h3>我方角色隨機抽取器</h3>
+          <p>從貓咪角色名單中隨機抽選，支援稀有度篩選、連抽、搜尋與抽取紀錄。</p>
+          <div class="tool-meta"><span class="pill">角色抽取</span><span class="pill">稀有度篩選</span><span class="pill">連抽</span></div>
+          <div class="open"><span>開啟角色抽取器</span><span>›</span></div>
+        </a>
+        <a class="tool" href="./貓戰敵人隨機抽取器.html" style="--glow:#d97867">
+          <div class="tool-icon">👾</div>
+          <h3>敵人隨機抽取器</h3>
+          <p>從敵人資料中抽出角色候選，支援敵人屬性篩選、圖鑑搜尋、連抽與歷史紀錄。</p>
+          <div class="tool-meta"><span class="pill">敵人圖鑑</span><span class="pill">屬性篩選</span><span class="pill">連抽</span></div>
+          <div class="open"><span>開啟敵人抽取器</span><span>›</span></div>
+        </a>
+        <a class="tool" href="./貓戰敵人轉我方數值平衡器.html" style="--glow:#77b99c">
+          <div class="tool-icon">⚙️</div>
+          <h3>敵人轉我方數值平衡器</h3>
+          <p>輸入或載入敵人攻擊、體力、攻擊週期與特殊能力，計算建議生產冷卻（F）及出擊價格。</p>
+          <div class="tool-meta"><span class="pill">數值輸入</span><span class="pill">特殊能力</span><span class="pill">JSON 匯出</span></div>
+          <div class="open"><span>開啟數值平衡器</span><span>›</span></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="workflow" id="workflow">
+      <h2>企劃核心流程</h2>
+      <div class="steps">
+        <div class="step"><b>1</b><span>從敵人抽取器挑選想改造成我方的敵人。</span></div>
+        <div class="step"><b>2</b><span>在數值平衡器調整攻擊、HP、特殊能力與定位，取得初步價格及冷卻建議。</span></div>
+        <div class="step"><b>3</b><span>挑選原有貓咪作為輔助，逐步組成新的我方隊伍與玩法。</span></div>
+      </div>
+    </section>
+
+    <section class="publish" id="publish">
+      <h2>網站網址與部署</h2>
+      <p>本網站使用純 HTML、CSS、JavaScript 與相對路徑，可部署到 GitHub Pages。將此資料夾內的 <code>index.html</code> 和三個工具 HTML 一起放到 GitHub 儲存庫根目錄，再到「設定 → Pages」選擇從 <code>main</code> 分支的 <code>/(root)</code> 部署。發布後首頁網址會是 <code>https://帳號名稱.github.io/儲存庫名稱/</code>；若儲存庫名稱是 <code>帳號名稱.github.io</code>，網址則不需要儲存庫名稱路徑。</p>
+    </section>
+  </main>
+
+  <footer>
+    貓戰實驗室為粉絲自製企劃工具，非 PONOS 官方網站。<br>
+    《貓咪大戰爭》及相關角色、名稱與素材權利均屬其原權利人。
+  </footer>
+</body>
+</html>

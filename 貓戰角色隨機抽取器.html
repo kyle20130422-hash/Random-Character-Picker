@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10151d">
+<title>貓戰・隨機角色抽取器</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1017;--panel:#141d28;--panel2:#1a2633;--line:#2b3a4b;--text:#edf3fa;--muted:#96a8ba;--gold:#f3c65e;--blue:#70c6ed;--green:#8bd7a2;--danger:#e98282}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -25%,#273c51 0,#111a25 40%,var(--bg) 76%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(1120px,calc(100% - 28px));margin:0 auto;padding:28px 0 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:13px}.logo{width:54px;height:54px;border-radius:15px;background:linear-gradient(145deg,#ffe39a,#d99b39);color:#33230b;display:grid;place-items:center;font-size:30px;box-shadow:0 8px 22px #0007}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--gold);font-weight:800}.brand h1{font-size:clamp(22px,4vw,32px);line-height:1.15;margin:3px 0 0}.version{border:1px solid #496179;background:#172535;padding:8px 12px;border-radius:999px;font-size:12px;color:#c9d8e7;white-space:nowrap}
+.intro{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 20px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}.stat{background:#121c27dd;border:1px solid var(--line);border-radius:13px;padding:13px 15px}.stat .num{font-size:23px;font-weight:850;letter-spacing:.02em}.stat .lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}.panel{background:linear-gradient(180deg,#182330f5,#111923f5);border:1px solid var(--line);border-radius:17px;box-shadow:0 15px 40px #0003}.controls{padding:18px;position:sticky;top:14px}.section-title{font-size:13px;font-weight:800;letter-spacing:.08em;color:#c7d5e3;margin:0 0 12px}.field-label{display:block;font-size:12px;color:var(--muted);margin:14px 0 7px}.search{width:100%;background:#0c141d;border:1px solid #34475a;border-radius:10px;color:var(--text);padding:11px 12px;outline:none}.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #70c6ed20}.rarities{display:grid;grid-template-columns:1fr 1fr;gap:7px}.rarity-opt{display:flex;align-items:center;gap:8px;background:#0f1822;border:1px solid #283748;padding:9px;border-radius:9px;font-size:12px;color:#d8e2ec}.rarity-opt input{accent-color:var(--gold);margin:0}.rarity-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}.r0{background:#b6c3cf}.r1{background:#8f9ba8}.r2{background:#71c7a3}.r3{background:#65b9e9}.r4{background:#e5a75d}.r5{background:#d18ded}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;font-size:12px;color:#d1dce7}.setting input{accent-color:var(--gold);width:16px;height:16px}.select{background:#0c141d;border:1px solid #34475a;color:var(--text);border-radius:9px;padding:8px 10px}.primary{width:100%;border:0;border-radius:11px;margin-top:18px;padding:14px 12px;background:linear-gradient(135deg,#f8d77f,#dfa943);color:#30210a;font-weight:900;letter-spacing:.08em;box-shadow:0 8px 22px #dca33c24;transition:transform .15s,filter .15s}.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.primary:active{transform:translateY(1px)}.subbtn{border:1px solid #40546a;background:#1a2938;color:#d9e6f2;padding:9px 11px;border-radius:9px;font-size:12px}.note{font-size:11px;color:#8498ab;line-height:1.6;margin:13px 0 0}
+.main{padding:18px;min-height:520px}.main-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:15px}.main-head h2{font-size:17px;margin:0}.status{font-size:11px;color:var(--muted)}.status.error{color:var(--danger)}.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:11px}.empty{border:1px dashed #3b4d61;border-radius:13px;min-height:330px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:20px;line-height:1.8}.empty .big{font-size:46px;margin-bottom:7px}.cat-card{position:relative;overflow:hidden;min-height:194px;border:1px solid #3b4b5d;border-radius:13px;background:linear-gradient(160deg,#243547,#121b25 68%);padding:12px;animation:pop .25s ease-out}.cat-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--rarity-color)}.cat-card .cat-id{position:absolute;right:10px;top:11px;font-size:10px;color:#8ea2b7}.cat-image{height:91px;display:grid;place-items:center;margin:4px 0 7px}.cat-image img{max-height:88px;max-width:100%;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 6px 6px #0007)}.cat-image .fallback{font-size:35px;opacity:.8}.cat-name{font-weight:850;font-size:15px;line-height:1.35;min-height:40px}.rarity-tag{display:inline-block;margin-top:8px;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;color:#10151b;background:var(--rarity-color)}.cat-card .ordinal{position:absolute;left:11px;top:11px;color:#71869b;font-size:10px}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:15px}.history{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}.history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.history-head h3{font-size:13px;margin:0}.history-list{display:flex;flex-wrap:wrap;gap:6px}.history-chip{font-size:11px;padding:6px 9px;border:1px solid #314457;background:#101a25;border-radius:999px;color:#c6d4e2}.history-chip b{color:var(--gold);margin-right:5px}
+.roster{margin-top:16px;display:none}.roster.show{display:block}.roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;max-height:360px;overflow:auto;padding-right:3px}.roster-row{display:flex;align-items:center;gap:8px;padding:8px 9px;background:#101923;border:1px solid #2a3948;border-radius:8px;min-width:0}.roster-row .id{font-size:10px;color:#74889d}.roster-row .name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.mini-rarity{font-size:9px;color:var(--muted);white-space:nowrap}
+.loading{width:20px;height:20px;border:2px solid #62778b;border-top-color:var(--gold);border-radius:50%;display:inline-block;animation:spin .8s linear infinite;vertical-align:middle;margin-right:7px}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pop{from{opacity:0;transform:scale(.96) translateY(5px)}to{opacity:1;transform:none}}
+footer{margin-top:18px;color:#71859a;font-size:11px;line-height:1.7}footer a{color:#9ccfeb;text-decoration:none}footer a:hover{text-decoration:underline}.small-print{margin-top:5px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.controls{position:static}.stats{grid-template-columns:repeat(2,1fr)}.main{min-height:350px}.top{align-items:flex-start}.version{font-size:10px;padding:7px 9px}}
+@media(max-width:460px){.wrap{width:calc(100% - 18px);padding-top:17px}.logo{width:45px;height:45px}.version{max-width:115px;white-space:normal;text-align:center}.main{padding:13px}.controls{padding:14px}.results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cat-card{padding:10px;min-height:183px}.cat-name{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">ฅ</div><div><div class="eyebrow">THE BATTLE CATS · RANDOM PICKER</div><h1>貓戰・隨機角色抽取器</h1></div></div>
+    <div class="version">台版資料篩選：15.7.1</div>
+  </header>
+  <p class="intro">從貓咪大軍中隨機挑選角色。可以指定稀有度、連抽數量，也能搜尋角色；角色以第一形態代表，每個單位只會收錄一次。</p>
+  <section class="stats" aria-label="角色統計">
+    <div class="stat"><div class="num" id="totalCount">載入中</div><div class="lbl">可抽取角色總數</div></div>
+    <div class="stat"><div class="num" id="poolCount">—</div><div class="lbl">目前符合篩選</div></div>
+    <div class="stat"><div class="num" id="drawCount">0</div><div class="lbl">上一抽角色數</div></div>
+    <div class="stat"><div class="num" id="historyCount">0</div><div class="lbl">累計抽取次數</div></div>
+  </section>
+  <div class="layout">
+    <aside class="panel controls">
+      <h2 class="section-title">抽取設定</h2>
+      <label class="field-label" for="searchInput">搜尋角色名稱</label>
+      <input class="search" id="searchInput" type="search" placeholder="例如：姆特、超激、PAC-MAN…" autocomplete="off">
+      <div class="field-label">稀有度篩選</div>
+      <div class="rarities" id="rarityOptions">
+        <label class="rarity-opt"><input type="checkbox" value="0" checked><i class="rarity-dot r0"></i>基本</label>
+        <label class="rarity-opt"><input type="checkbox" value="1" checked><i class="rarity-dot r1"></i>EX</label>
+        <label class="rarity-opt"><input type="checkbox" value="2" checked><i class="rarity-dot r2"></i>稀有</label>
+        <label class="rarity-opt"><input type="checkbox" value="3" checked><i class="rarity-dot r3"></i>激稀有</label>
+        <label class="rarity-opt"><input type="checkbox" value="4" checked><i class="rarity-dot r4"></i>超激稀有</label>
+        <label class="rarity-opt"><input type="checkbox" value="5" checked><i class="rarity-dot r5"></i>傳說稀有</label>
+      </div>
+      <label class="field-label" for="drawAmount">每次抽取數量</label>
+      <select class="select" id="drawAmount" style="width:100%">
+        <option value="1">單抽 × 1</option><option value="5">五連抽 × 5</option><option value="10" selected>十連抽 × 10</option><option value="20">二十連抽 × 20</option>
+      </select>
+      <label class="setting"><span>同一輪不重複角色</span><input id="noRepeat" type="checkbox" checked></label>
+      <label class="setting"><span>排除之前抽過的角色</span><input id="excludeHistory" type="checkbox"></label>
+      <button class="primary" id="drawButton" disabled>載入角色資料中…</button>
+      <div class="actions"><button class="subbtn" id="selectAll">全選稀有度</button><button class="subbtn" id="selectNone">全部取消</button></div>
+      <p class="note">本工具是均等機率的隨機挑選，不代表遊戲內轉蛋機率，也不會消耗遊戲資源。合作角色也包含在名單內。</p>
+    </aside>
+    <main class="panel main">
+      <div class="main-head"><h2>抽取結果</h2><div class="status" id="status"><span class="loading"></span>正在讀取角色資料</div></div>
+      <div id="results" class="empty"><div><div class="big">🐈</div>角色名單載入完成後<br>按下「開始抽取」試試手氣！</div></div>
+      <div class="actions"><button class="subbtn" id="clearResults">清除畫面</button><button class="subbtn" id="copyResults" disabled>複製本次結果</button><button class="subbtn" id="toggleRoster" disabled>展開完整角色名單</button></div>
+      <section class="history"><div class="history-head"><h3>本次抽取紀錄</h3><button class="subbtn" id="clearHistory">清空紀錄</button></div><div id="historyList" class="history-list"><span class="status">還沒有抽取紀錄</span></div></section>
+      <section class="roster" id="rosterPanel"><div class="main-head" style="margin-top:18px"><h2>完整角色名單</h2><span class="status" id="rosterStatus"></span></div><div id="rosterGrid" class="roster-grid"></div></section>
+    </main>
+  </div>
+  <footer>
+    <div>角色資料來源：<a href="https://github.com/battlecatsinfo/battlecatsinfo.github.io" target="_blank" rel="noopener">Battle Cats Info（GitHub）</a>；抽取名單依 15.7 資料線篩選，排除 16.0 之後新增單位。</div>
+    <div class="small-print">非官方粉絲工具。遊戲名稱、角色名稱及角色圖像之權利均屬 PONOS 與各合作作品權利人；本工具不代表官方。</div>
+  </footer>
+</div>
+<script>
+'use strict';
+const DATA_BASE='https://raw.githubusercontent.com/battlecatsinfo/battlecatsinfo.github.io/master/data/';
+const ICON_BASE='https://battlecatsinfo.github.io/img/u/';
+const VERSION_LIMIT=150700; // 台版 15.7.1 對應的 15.7 資料線；15.7.1 為修正更新
+const RARITY_NAMES=['基本','EX','稀有','激稀有','超激稀有','傳說稀有'];
+const RARITY_COLORS=['#b8c5d0','#a3aeb9','#71c7a3','#67b9eb','#e5aa61','#d18dec'];
+let cats=[];
+let history=[];
+let lastDraw=[];
+let shownRoster=false;
+const $=id=>document.getElementById(id);
+
+function parseTSV(text){
+  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+  if(lines.length<2) throw new Error('角色資料格式不正確');
+  const headers=lines[0].split('\t');
+  return lines.slice(1).map(line=>{
+    const cells=line.split('\t');
+    const row={}; headers.forEach((h,i)=>row[h]??=cells[i]??'');
+    return row;
+  });
+}
+function buildRoster(catText,statText){
+  const catRows=parseTSV(catText);
+  const statRows=parseTSV(statText);
+  const names=new Map();
+  for(const row of statRows){
+    const id=Number(row.id);
+    if(!names.has(id)) names.set(id,(row.name_tw||row.name_jp||'').trim());
+  }
+  const result=[];
+  catRows.forEach((row,id)=>{
+    const ver=Number(row.version||0);
+    const rarity=Number(row.rarity);
+    const name=names.get(id);
+    if(ver<=VERSION_LIMIT && name && Number.isInteger(rarity) && rarity>=0 && rarity<=5){
+      result.push({id,name,rarity,version:ver});
+    }
+  });
+  if(result.length<800) throw new Error('角色名單數量異常，讀取到 '+result.length+' 個單位');
+  return result;
+}
+async function fetchText(file){
+  const response=await fetch(DATA_BASE+file,{cache:'no-cache'});
+  if(!response.ok) throw new Error(file+' 讀取失敗（HTTP '+response.status+'）');
+  return response.text();
+}
+async function loadRoster(){
+  $('status').innerHTML='<span class="loading"></span>正在讀取角色資料';
+  try{
+    const [catText,statText]=await Promise.all([fetchText('cat.tsv'),fetchText('catstat.tsv')]);
+    cats=buildRoster(catText,statText);
+    try{localStorage.setItem('battlecats_cat_tsv',catText);localStorage.setItem('battlecats_catstat_tsv',statText);}catch(_e){}
+    finishLoading('線上資料已更新');
+  }catch(error){
+    try{
+      const catText=localStorage.getItem('battlecats_cat_tsv');
+      const statText=localStorage.getItem('battlecats_catstat_tsv');
+      if(catText&&statText){cats=buildRoster(catText,statText);finishLoading('使用上次快取資料');return;}
+    }catch(_e){}
+    $('status').textContent='讀取失敗：請確認網路連線後重新整理';
+    $('status').classList.add('error');
+    $('drawButton').textContent='重新載入資料';
+    $('drawButton').disabled=false;
+    $('drawButton').onclick=()=>location.reload();
+    $('results').className='empty';
+    $('results').innerHTML='<div><div class="big">⚠️</div>無法連線取得角色名單。<br>請確認網路連線，然後按左側重新載入。</div>';
+    console.error(error);
+  }
+}
+function finishLoading(message){
+  $('totalCount').textContent=cats.length.toLocaleString('zh-TW');
+  $('status').textContent=message+' · 15.7.1';
+  $('status').classList.remove('error');
+  $('drawButton').disabled=false;
+  $('drawButton').textContent='開始抽取';
+  $('toggleRoster').disabled=false;
+  updatePoolCount();
+}
+function selectedRarities(){return new Set([...document.querySelectorAll('#rarityOptions input:checked')].map(x=>Number(x.value)));}
+function getPool(){
+  const selected=selectedRarities();
+  const query=$('searchInput').value.trim().toLocaleLowerCase();
+  const exclude=$('excludeHistory').checked?new Set(history.map(x=>x.id)):new Set();
+  return cats.filter(cat=>selected.has(cat.rarity)&&(!query||cat.name.toLocaleLowerCase().includes(query)||String(cat.id).includes(query))&&(!exclude.has(cat.id)));
+}
+function updatePoolCount(){
+  const pool=getPool();$('poolCount').textContent=pool.length.toLocaleString('zh-TW');
+  $('drawButton').disabled=cats.length===0||pool.length===0;
+  if(cats.length&&pool.length===0)$('drawButton').textContent='沒有符合條件的角色';
+  else if(cats.length)$('drawButton').textContent='開始抽取';
+}
+function makeCard(cat,index){
+  const card=document.createElement('article');card.className='cat-card';card.style.setProperty('--rarity-color',RARITY_COLORS[cat.rarity]);
+  const id=document.createElement('div');id.className='cat-id';id.textContent='#'+String(cat.id).padStart(3,'0');card.appendChild(id);
+  const ordinal=document.createElement('div');ordinal.className='ordinal';ordinal.textContent='NO.'+(index+1);card.appendChild(ordinal);
+  const imageWrap=document.createElement('div');imageWrap.className='cat-image';
+  const img=document.createElement('img');img.alt=cat.name;img.loading='lazy';img.src=ICON_BASE+cat.id+'/0.png';
+  img.onerror=()=>{img.remove();const fallback=document.createElement('span');fallback.className='fallback';fallback.textContent='🐈';imageWrap.appendChild(fallback);};
+  imageWrap.appendChild(img);card.appendChild(imageWrap);
+  const name=document.createElement('div');name.className='cat-name';name.textContent=cat.name;card.appendChild(name);
+  const tag=document.createElement('span');tag.className='rarity-tag';tag.textContent=RARITY_NAMES[cat.rarity];card.appendChild(tag);
+  return card;
+}
+function draw(){
+  let pool=getPool();
+  if(!pool.length){updatePoolCount();return;}
+  const amount=Number($('drawAmount').value);
+  const noRepeat=$('noRepeat').checked;
+  if(noRepeat&&amount>pool.length){$('status').textContent='符合條件的角色只有 '+pool.length+' 位，已自動調整抽取數量';}
+  const count=noRepeat?Math.min(amount,pool.length):amount;
+  const result=[];
+  for(let i=0;i<count;i++){
+    const index=Math.floor(Math.random()*pool.length);
+    result.push(pool[index]);
+    if(noRepeat)pool.splice(index,1);
+  }
+  lastDraw=result;
+  result.forEach(cat=>history.push(cat));
+  $('drawCount').textContent=result.length;
+  $('historyCount').textContent=history.length;
+  const results=$('results');results.className='results';results.innerHTML='';
+  result.forEach((cat,i)=>results.appendChild(makeCard(cat,i)));
+  renderHistory();updatePoolCount();
+  $('copyResults').disabled=false;
+  $('status').textContent='抽取完成 · '+result.length+' 位角色';
+}
+function renderHistory(){
+  const container=$('historyList');container.innerHTML='';
+  if(!history.length){container.innerHTML='<span class="status">還沒有抽取紀錄</span>';return;}
+  history.slice(-40).forEach((cat,i)=>{
+    const chip=document.createElement('span');chip.className='history-chip';
+    const number=document.createElement('b');number.textContent=(history.length- Math.min(history.length,40)+i+1)+'.';
+    chip.append(number,document.createTextNode(cat.name));container.appendChild(chip);
+  });
+}
+function renderRoster(){
+  const grid=$('rosterGrid');grid.innerHTML='';
+  const query=$('searchInput').value.trim().toLocaleLowerCase();
+  const rows=cats.filter(cat=>!query||cat.name.toLocaleLowerCase().includes(query)||String(cat.id).includes(query));
+  $('rosterStatus').textContent=rows.length+' / '+cats.length+' 位';
+  rows.forEach(cat=>{
+    const row=document.createElement('div');row.className='roster-row';
+    const id=document.createElement('span');id.className='id';id.textContent='#'+cat.id;
+    const name=document.createElement('span');name.className='name';name.textContent=cat.name;
+    const rarity=document.createElement('span');rarity.className='mini-rarity';rarity.textContent=RARITY_NAMES[cat.rarity];
+    row.append(id,name,rarity);grid.appendChild(row);
+  });
+}
+
+document.querySelectorAll('#rarityOptions input').forEach(input=>input.addEventListener('change',()=>{updatePoolCount();if(shownRoster)renderRoster();}));
+$('searchInput').addEventListener('input',()=>{updatePoolCount();if(shownRoster)renderRoster();});
+$('excludeHistory').addEventListener('change',updatePoolCount);
+$('drawButton').addEventListener('click',draw);
+$('selectAll').addEventListener('click',()=>{document.querySelectorAll('#rarityOptions input').forEach(x=>x.checked=true);updatePoolCount();});
+$('selectNone').addEventListener('click',()=>{document.querySelectorAll('#rarityOptions input').forEach(x=>x.checked=false);updatePoolCount();});
+$('clearResults').addEventListener('click',()=>{$('results').className='empty';$('results').innerHTML='<div><div class="big">🐈</div>畫面已清除。<br>隨時可以再抽一次！</div>';lastDraw=[];$('copyResults').disabled=true;$('drawCount').textContent='0';});
+$('clearHistory').addEventListener('click',()=>{history=[];$('historyCount').textContent='0';renderHistory();updatePoolCount();});
+$('copyResults').addEventListener('click',async()=>{
+  if(!lastDraw.length)return;
+  const text=lastDraw.map((cat,i)=>`${i+1}. ${cat.name}（${RARITY_NAMES[cat.rarity]}）`).join('\n');
+  try{await navigator.clipboard.writeText(text);$('status').textContent='已複製本次抽取結果';}
+  catch(_e){$('status').textContent='瀏覽器不允許自動複製，請手動選取結果';}
+});
+$('toggleRoster').addEventListener('click',()=>{shownRoster=!shownRoster;$('rosterPanel').classList.toggle('show',shownRoster);$('toggleRoster').textContent=shownRoster?'收起角色名單':'展開完整角色名單';if(shownRoster)renderRoster();});
+loadRoster();
+</script>
+</body>
+</html>
