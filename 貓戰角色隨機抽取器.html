@@ -15,7 +15,7 @@ button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(1120px,ca
 .setting{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;font-size:12px;color:#d1dce7}.setting input{accent-color:var(--gold);width:16px;height:16px}.select{background:#0c141d;border:1px solid #34475a;color:var(--text);border-radius:9px;padding:8px 10px}.primary{width:100%;border:0;border-radius:11px;margin-top:18px;padding:14px 12px;background:linear-gradient(135deg,#f8d77f,#dfa943);color:#30210a;font-weight:900;letter-spacing:.08em;box-shadow:0 8px 22px #dca33c24;transition:transform .15s,filter .15s}.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.primary:active{transform:translateY(1px)}.subbtn{border:1px solid #40546a;background:#1a2938;color:#d9e6f2;padding:9px 11px;border-radius:9px;font-size:12px}.note{font-size:11px;color:#8498ab;line-height:1.6;margin:13px 0 0}
 .main{padding:18px;min-height:520px}.main-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:15px}.main-head h2{font-size:17px;margin:0}.status{font-size:11px;color:var(--muted)}.status.error{color:var(--danger)}.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:11px}.empty{border:1px dashed #3b4d61;border-radius:13px;min-height:330px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:20px;line-height:1.8}.empty .big{font-size:46px;margin-bottom:7px}.cat-card{position:relative;overflow:hidden;min-height:194px;border:1px solid #3b4b5d;border-radius:13px;background:linear-gradient(160deg,#243547,#121b25 68%);padding:12px;animation:pop .25s ease-out}.cat-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--rarity-color)}.cat-card .cat-id{position:absolute;right:10px;top:11px;font-size:10px;color:#8ea2b7}.cat-image{height:91px;display:grid;place-items:center;margin:4px 0 7px}.cat-image img{max-height:88px;max-width:100%;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 6px 6px #0007)}.cat-image .fallback{font-size:35px;opacity:.8}.cat-name{font-weight:850;font-size:15px;line-height:1.35;min-height:40px}.rarity-tag{display:inline-block;margin-top:8px;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;color:#10151b;background:var(--rarity-color)}.cat-card .ordinal{position:absolute;left:11px;top:11px;color:#71869b;font-size:10px}
 .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:15px}.history{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}.history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.history-head h3{font-size:13px;margin:0}.history-list{display:flex;flex-wrap:wrap;gap:6px}.history-chip{font-size:11px;padding:6px 9px;border:1px solid #314457;background:#101a25;border-radius:999px;color:#c6d4e2}.history-chip b{color:var(--gold);margin-right:5px}
-.roster{margin-top:16px;display:none}.roster.show{display:block}.roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;max-height:360px;overflow:auto;padding-right:3px}.roster-row{display:flex;align-items:center;gap:8px;padding:8px 9px;background:#101923;border:1px solid #2a3948;border-radius:8px;min-width:0}.roster-row .id{font-size:10px;color:#74889d}.roster-row .name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.mini-rarity{font-size:9px;color:var(--muted);white-space:nowrap}
+.roster{margin-top:16px;display:none}.roster.show{display:block}.roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;max-height:360px;overflow:auto;padding-right:3px}.roster-row{display:flex;align-items:center;gap:8px;padding:8px 9px;background:#101923;border:1px solid #2a3948;border-radius:8px;min-width:0}.roster-row .id{font-size:10px;color:#74889d}.roster-row .name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.mini-rarity{font-size:9px;color:var(--muted);white-space:nowrap}.form-tag{display:inline-block;margin:8px 5px 0 0;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;color:#dce9f4;background:#26384a;border:1px solid #52677d}.roster-row img{width:38px;height:32px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px #0008)}.roster-row .fallback-icon{font-size:20px;flex:none}
 .loading{width:20px;height:20px;border:2px solid #62778b;border-top-color:var(--gold);border-radius:50%;display:inline-block;animation:spin .8s linear infinite;vertical-align:middle;margin-right:7px}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pop{from{opacity:0;transform:scale(.96) translateY(5px)}to{opacity:1;transform:none}}
 footer{margin-top:18px;color:#71859a;font-size:11px;line-height:1.7}footer a{color:#9ccfeb;text-decoration:none}footer a:hover{text-decoration:underline}.small-print{margin-top:5px}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.controls{position:static}.stats{grid-template-columns:repeat(2,1fr)}.main{min-height:350px}.top{align-items:flex-start}.version{font-size:10px;padding:7px 9px}}
@@ -28,7 +28,7 @@ footer{margin-top:18px;color:#71859a;font-size:11px;line-height:1.7}footer a{col
     <div class="brand"><div class="logo">ฅ</div><div><div class="eyebrow">THE BATTLE CATS · RANDOM PICKER</div><h1>貓戰・隨機角色抽取器</h1></div></div>
     <div class="version">台版資料篩選：15.7.1</div>
   </header>
-  <p class="intro">從貓咪大軍中隨機挑選角色。可以指定稀有度、連抽數量，也能搜尋角色；角色以第一形態代表，每個單位只會收錄一次。</p>
+  <p class="intro">從貓咪大軍中隨機挑選角色。可以指定稀有度、連抽數量與顯示形態；切換形態時，角色名稱和圖片會同步更新。</p>
   <section class="stats" aria-label="角色統計">
     <div class="stat"><div class="num" id="totalCount">載入中</div><div class="lbl">可抽取角色總數</div></div>
     <div class="stat"><div class="num" id="poolCount">—</div><div class="lbl">目前符合篩選</div></div>
@@ -53,6 +53,15 @@ footer{margin-top:18px;color:#71859a;font-size:11px;line-height:1.7}footer a{col
       <select class="select" id="drawAmount" style="width:100%">
         <option value="1">單抽 × 1</option><option value="5">五連抽 × 5</option><option value="10" selected>十連抽 × 10</option><option value="20">二十連抽 × 20</option>
       </select>
+      <label class="field-label" for="formSelect">角色顯示形態</label>
+      <select class="select" id="formSelect" style="width:100%">
+        <option value="0">第 1 形態</option>
+        <option value="1">第 2 形態</option>
+        <option value="2">第 3 形態</option>
+        <option value="3">第 4 形態</option>
+        <option value="highest" selected>最高階（依角色自動選擇）</option>
+      </select>
+      <p class="note" style="margin-top:7px">角色沒有指定形態時，會自動改用該角色目前可用的最高形態。</p>
       <label class="setting"><span>同一輪不重複角色</span><input id="noRepeat" type="checkbox" checked></label>
       <label class="setting"><span>排除之前抽過的角色</span><input id="excludeHistory" type="checkbox"></label>
       <button class="primary" id="drawButton" disabled>載入角色資料中…</button>
@@ -98,22 +107,41 @@ function parseTSV(text){
 function buildRoster(catText,statText){
   const catRows=parseTSV(catText);
   const statRows=parseTSV(statText);
-  const names=new Map();
+  const formsById=new Map();
   for(const row of statRows){
     const id=Number(row.id);
-    if(!names.has(id)) names.set(id,(row.name_tw||row.name_jp||'').trim());
+    const name=(row.name_tw||row.name_jp||'').trim();
+    if(!name) continue;
+    if(!formsById.has(id)) formsById.set(id,[]);
+    formsById.get(id).push(name);
   }
   const result=[];
   catRows.forEach((row,id)=>{
     const ver=Number(row.version||0);
     const rarity=Number(row.rarity);
-    const name=names.get(id);
-    if(ver<=VERSION_LIMIT && name && Number.isInteger(rarity) && rarity>=0 && rarity<=5){
-      result.push({id,name,rarity,version:ver});
+    const forms=formsById.get(id)||[];
+    const eggIds=row.egg_id?row.egg_id.split(',').map(x=>Number(x.trim())):[];
+    if(ver<=VERSION_LIMIT && forms.length && Number.isInteger(rarity) && rarity>=0 && rarity<=5){
+      result.push({id,name:forms[0],forms,eggIds,rarity,version:ver});
     }
   });
   if(result.length<800) throw new Error('角色名單數量異常，讀取到 '+result.length+' 個單位');
   return result;
+}
+function getDisplayFormIndex(cat){
+  const selected=$('formSelect').value;
+  if(selected==='highest') return Math.max(0,cat.forms.length-1);
+  const requested=Number(selected);
+  return Math.max(0,Math.min(Number.isFinite(requested)?requested:0,cat.forms.length-1));
+}
+function getDisplayName(cat){
+  return cat.forms[getDisplayFormIndex(cat)]||cat.name;
+}
+function getDisplayIconUrl(cat,formIndex=getDisplayFormIndex(cat)){
+  const eggId=cat.eggIds?.[formIndex];
+  return typeof eggId!=='undefined'
+    ? 'https://battlecatsinfo.github.io/img/s/'+eggId+'/'+formIndex+'.png'
+    : ICON_BASE+cat.id+'/'+formIndex+'.png';
 }
 async function fetchText(file){
   const response=await fetch(DATA_BASE+file,{cache:'no-cache'});
@@ -157,7 +185,7 @@ function getPool(){
   const selected=selectedRarities();
   const query=$('searchInput').value.trim().toLocaleLowerCase();
   const exclude=$('excludeHistory').checked?new Set(history.map(x=>x.id)):new Set();
-  return cats.filter(cat=>selected.has(cat.rarity)&&(!query||cat.name.toLocaleLowerCase().includes(query)||String(cat.id).includes(query))&&(!exclude.has(cat.id)));
+  return cats.filter(cat=>selected.has(cat.rarity)&&(!query||getDisplayName(cat).toLocaleLowerCase().includes(query)||String(cat.id).includes(query))&&(!exclude.has(cat.id)));
 }
 function updatePoolCount(){
   const pool=getPool();$('poolCount').textContent=pool.length.toLocaleString('zh-TW');
@@ -166,16 +194,24 @@ function updatePoolCount(){
   else if(cats.length)$('drawButton').textContent='開始抽取';
 }
 function makeCard(cat,index){
+  const formIndex=getDisplayFormIndex(cat);
+  const displayName=getDisplayName(cat);
   const card=document.createElement('article');card.className='cat-card';card.style.setProperty('--rarity-color',RARITY_COLORS[cat.rarity]);
   const id=document.createElement('div');id.className='cat-id';id.textContent='#'+String(cat.id).padStart(3,'0');card.appendChild(id);
   const ordinal=document.createElement('div');ordinal.className='ordinal';ordinal.textContent='NO.'+(index+1);card.appendChild(ordinal);
   const imageWrap=document.createElement('div');imageWrap.className='cat-image';
-  const img=document.createElement('img');img.alt=cat.name;img.loading='lazy';img.src=ICON_BASE+cat.id+'/0.png';
+  const img=document.createElement('img');img.alt=displayName;img.loading='lazy';img.src=getDisplayIconUrl(cat,formIndex);
   img.onerror=()=>{img.remove();const fallback=document.createElement('span');fallback.className='fallback';fallback.textContent='🐈';imageWrap.appendChild(fallback);};
   imageWrap.appendChild(img);card.appendChild(imageWrap);
-  const name=document.createElement('div');name.className='cat-name';name.textContent=cat.name;card.appendChild(name);
+  const name=document.createElement('div');name.className='cat-name';name.textContent=displayName;card.appendChild(name);
+  const formTag=document.createElement('span');formTag.className='form-tag';formTag.textContent='第 '+(formIndex+1)+' 形態';card.appendChild(formTag);
   const tag=document.createElement('span');tag.className='rarity-tag';tag.textContent=RARITY_NAMES[cat.rarity];card.appendChild(tag);
   return card;
+}
+function renderResults(){
+  if(!lastDraw.length) return;
+  const results=$('results');results.className='results';results.innerHTML='';
+  lastDraw.forEach((cat,i)=>results.appendChild(makeCard(cat,i)));
 }
 function draw(){
   let pool=getPool();
@@ -194,8 +230,7 @@ function draw(){
   result.forEach(cat=>history.push(cat));
   $('drawCount').textContent=result.length;
   $('historyCount').textContent=history.length;
-  const results=$('results');results.className='results';results.innerHTML='';
-  result.forEach((cat,i)=>results.appendChild(makeCard(cat,i)));
+  renderResults();
   renderHistory();updatePoolCount();
   $('copyResults').disabled=false;
   $('status').textContent='抽取完成 · '+result.length+' 位角色';
@@ -206,25 +241,33 @@ function renderHistory(){
   history.slice(-40).forEach((cat,i)=>{
     const chip=document.createElement('span');chip.className='history-chip';
     const number=document.createElement('b');number.textContent=(history.length- Math.min(history.length,40)+i+1)+'.';
-    chip.append(number,document.createTextNode(cat.name));container.appendChild(chip);
+    chip.append(number,document.createTextNode(getDisplayName(cat)));container.appendChild(chip);
   });
 }
 function renderRoster(){
   const grid=$('rosterGrid');grid.innerHTML='';
   const query=$('searchInput').value.trim().toLocaleLowerCase();
-  const rows=cats.filter(cat=>!query||cat.name.toLocaleLowerCase().includes(query)||String(cat.id).includes(query));
+  const rows=cats.filter(cat=>!query||getDisplayName(cat).toLocaleLowerCase().includes(query)||String(cat.id).includes(query));
   $('rosterStatus').textContent=rows.length+' / '+cats.length+' 位';
   rows.forEach(cat=>{
     const row=document.createElement('div');row.className='roster-row';
+    const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=getDisplayIconUrl(cat);
+    img.onerror=()=>{img.remove();const fallback=document.createElement('span');fallback.className='fallback-icon';fallback.textContent='🐈';row.insertBefore(fallback,row.firstChild);};
     const id=document.createElement('span');id.className='id';id.textContent='#'+cat.id;
-    const name=document.createElement('span');name.className='name';name.textContent=cat.name;
+    const name=document.createElement('span');name.className='name';name.textContent=getDisplayName(cat);
     const rarity=document.createElement('span');rarity.className='mini-rarity';rarity.textContent=RARITY_NAMES[cat.rarity];
-    row.append(id,name,rarity);grid.appendChild(row);
+    row.append(img,id,name,rarity);grid.appendChild(row);
   });
 }
 
 document.querySelectorAll('#rarityOptions input').forEach(input=>input.addEventListener('change',()=>{updatePoolCount();if(shownRoster)renderRoster();}));
 $('searchInput').addEventListener('input',()=>{updatePoolCount();if(shownRoster)renderRoster();});
+$('formSelect').addEventListener('change',()=>{
+  updatePoolCount();
+  if(shownRoster)renderRoster();
+  if(lastDraw.length)renderResults();
+  renderHistory();
+});
 $('excludeHistory').addEventListener('change',updatePoolCount);
 $('drawButton').addEventListener('click',draw);
 $('selectAll').addEventListener('click',()=>{document.querySelectorAll('#rarityOptions input').forEach(x=>x.checked=true);updatePoolCount();});
@@ -233,7 +276,7 @@ $('clearResults').addEventListener('click',()=>{$('results').className='empty';$
 $('clearHistory').addEventListener('click',()=>{history=[];$('historyCount').textContent='0';renderHistory();updatePoolCount();});
 $('copyResults').addEventListener('click',async()=>{
   if(!lastDraw.length)return;
-  const text=lastDraw.map((cat,i)=>`${i+1}. ${cat.name}（${RARITY_NAMES[cat.rarity]}）`).join('\n');
+  const text=lastDraw.map((cat,i)=>`${i+1}. ${getDisplayName(cat)}（${RARITY_NAMES[cat.rarity]}）`).join('\n');
   try{await navigator.clipboard.writeText(text);$('status').textContent='已複製本次抽取結果';}
   catch(_e){$('status').textContent='瀏覽器不允許自動複製，請手動選取結果';}
 });
