@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101720">
+<meta name="description" content="貓戰實驗室關卡資料庫、敵人倍率、隊伍推薦、實戰傷害與素材掉落查詢。">
+<title>關卡與實戰系統｜貓戰實驗室</title>
+<style>
+:root{color-scheme:dark;--bg:#0d141d;--panel:#192634;--panel2:#202f3e;--line:#384e63;--text:#edf4fa;--muted:#9eafbf;--gold:#edbd6d;--green:#80d0a2;--red:#e78c85;--blue:#7eb9e6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -10%,#30475b 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{padding:12px max(13px,calc((100% - 1220px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;background:#101a24;border-bottom:1px solid #33485b}.brand{font-weight:850;text-decoration:none;color:var(--text)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px}.back{color:#d2dfeb;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px}
+main{width:min(1220px,calc(100% - 26px));margin:auto;padding:25px 0 50px}.eyebrow{font-size:10px;color:var(--gold);letter-spacing:3px;font-weight:850}h1{font-size:clamp(28px,4vw,40px);margin:7px 0}.intro{color:var(--muted);max-width:960px;margin:8px 0 18px}.status{display:inline-block;margin:5px 0 14px;padding:6px 10px;border:1px solid #3d5267;border-radius:9px;background:#13212e;color:#c9d8e5;font-size:11px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.btn{border:1px solid #50677d;background:#2b4358;color:#f2f6fa;border-radius:8px;padding:8px 11px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}.btn.primary{background:#76552d;border-color:#a37d46;color:#fff0d1}.btn.danger{border-color:#80504b;background:#442c2b}.btn:hover{filter:brightness(1.13)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:1px 0 10px;margin-bottom:9px}.tab{white-space:nowrap;border:1px solid #3b5268;background:#14212d;color:#d0dce7;border-radius:9px;padding:8px 11px;font:inherit;font-size:12px;cursor:pointer}.tab.active{background:#624a2b;border-color:#a27a43;color:#fff0d2}.pane{display:none}.pane.active{display:block}
+.panel{background:linear-gradient(155deg,#1b2b39,#15212d);border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:13px;min-width:0}.panel h2{font-size:16px;margin:0 0 11px}.panel h3{font-size:13px;margin:12px 0 7px;color:#dce7f0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.fields.two{grid-template-columns:repeat(2,minmax(0,1fr))}.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:11px;color:#bdccda}.field input,.field select,.field textarea{width:100%;min-width:0;background:#0d1822;color:var(--text);border:1px solid #40566b;border-radius:8px;padding:8px;font:inherit;font-size:12px}.field textarea{min-height:70px}
+.muted{font-size:11px;color:var(--muted)}.notice{font-size:11px;color:#cbd9e5;background:#11212e;border:1px solid #375268;border-radius:9px;padding:10px 12px;margin:9px 0}.warning{font-size:11px;color:#f0d2a2;background:#2b2115;border:1px solid #755a35;border-radius:9px;padding:10px 12px;margin:9px 0}.error{font-size:11px;color:#f0b5ae;background:#2c1b1d;border:1px solid #754449;border-radius:9px;padding:10px 12px;margin:9px 0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.metric{background:#101c27;border:1px solid #32485b;border-radius:9px;padding:9px;min-width:0}.metric b{display:block;font-size:17px;color:var(--gold)}.metric span{font-size:10px;color:var(--muted)}
+.cardlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.entry{border:1px solid #354b60;border-radius:10px;background:#101c28;padding:11px;min-width:0}.entry h3{margin:0 0 5px;font-size:13px}.entry p{font-size:11px;color:var(--muted);margin:5px 0}.entry .meta{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.pill{display:inline-block;border:1px solid #42586d;border-radius:99px;padding:2px 7px;font-size:10px;color:#cbd9e5;margin:1px}.result{background:#12251d;border:1px solid #456452;border-radius:10px;padding:12px;margin-top:11px}.big{font-size:28px;font-weight:900;color:var(--green)}.bar{height:8px;border-radius:99px;background:#0b151c;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#65c292,#e6c06f)}
+.tablewrap{overflow-x:auto}.table{width:100%;border-collapse:collapse;font-size:11px;min-width:620px}.table th,.table td{text-align:left;padding:8px 7px;border-bottom:1px solid #34495d;vertical-align:top}.table th{color:#edc982;white-space:nowrap}.table td small{display:block;color:var(--muted)}
+.rowcard{padding:10px;border:1px solid #354b60;border-radius:9px;background:#101c28;margin:8px 0}.rowhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.rowhead b{font-size:12px}.empty{padding:14px;text-align:center;color:var(--muted);border:1px dashed #40566b;border-radius:9px;font-size:12px}
+.treasuregroup{border:1px solid #34495d;border-radius:10px;margin:8px 0;background:#101c28}.treasuregroup summary{cursor:pointer;padding:10px 12px;color:#e6c58f;font-size:12px;font-weight:800}.treasuregrid{padding:0 10px 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.treasure-row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:6px;align-items:center;padding:7px;border:1px solid #30465a;border-radius:8px;font-size:11px}.treasure-row select{background:#0d1822;color:var(--text);border:1px solid #40566b;border-radius:6px;padding:6px;font-size:11px;min-width:0}
+footer{text-align:center;color:#718599;font-size:10px;margin-top:20px;line-height:1.8}a.inline{color:#e8c17e;text-decoration:underline}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cardlist{grid-template-columns:1fr}.treasuregrid{grid-template-columns:1fr}}
+@media(max-width:430px){main{width:calc(100% - 16px);padding-top:17px}.top{padding:10px 9px}.fields,.fields.two{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.btn{padding:8px 9px}.treasure-row{grid-template-columns:minmax(0,1fr) 104px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="./index.html">貓戰實驗室<small>BATTLE CATS LAB · STAGE & BATTLE</small></a><a class="back" href="./index.html">← 返回首頁</a></header>
+<main>
+<div class="eyebrow">THE BATTLE CATS / STAGE & BATTLE SYSTEM</div>
+<h1>關卡與實戰系統</h1>
+<p class="intro">從台版關卡資料找出敵人組合與倍率，再連動你的角色收藏推薦隊伍、估算實戰傷害，並查詢素材掉落效率。寶物與 User Rank 進度也會儲存在同一份玩家資料中。</p>
+<div id="dataStatus" class="status">正在下載台版關卡與角色資料…</div>
+<div class="toolbar"><button class="btn" id="reloadData">重新載入資料</button><a class="btn" href="./一般玩家工具箱.html">管理我的角色收藏</a></div>
+<nav class="tabs">
+<button class="tab active" data-tab="stages">關卡資料庫</button>
+<button class="tab" data-tab="team">自動配隊推薦</button>
+<button class="tab" data-tab="damage">實戰傷害計算</button>
+<button class="tab" data-tab="drops">素材掉落查詢</button>
+<button class="tab" data-tab="progress">寶物與 User Rank</button>
+</nav>
+
+<section class="pane active" id="pane-stages">
+<div class="panel">
+<h2>搜尋台版關卡</h2>
+<div class="fields">
+<div class="field"><label>關卡類別</label><select id="stageCategory"><option value="all">全部類別</option></select></div>
+<div class="field"><label>地圖／章節</label><select id="stageMap"><option value="all">全部地圖</option></select></div>
+<div class="field"><label>搜尋名稱或 ID</label><input id="stageSearch" placeholder="輸入關卡、地圖名稱或 ID"></div>
+</div>
+<div class="toolbar" style="margin-top:10px"><button class="btn primary" id="searchStages">搜尋關卡</button><button class="btn" id="clearStageSearch">清除篩選</button></div>
+<div id="stageCount" class="muted">尚未載入關卡資料。</div>
+<div id="stageResults" class="cardlist"></div>
+</div>
+<div class="panel">
+<h2>關卡詳細資料</h2>
+<div id="stageDetail" class="empty">從上方搜尋結果選擇一個關卡，即可查看敵人組合、倍率、體力與關卡資訊。</div>
+</div>
+</section>
+
+<section class="pane" id="pane-team">
+<div class="panel">
+<div class="rowhead"><h2>從我的收藏推薦隊伍</h2><span class="pill" id="ownedCount">收藏讀取中</span></div>
+<p class="muted">推薦會以目前選取關卡的敵人屬性為目標，綜合角色的對策屬性、DPS、HP 與射程評分。結果只會從「一般玩家工具箱」已收藏的角色中挑選。</p>
+<div class="notice" id="teamStageStatus">請先到「關卡資料庫」選擇關卡。</div>
+<div class="fields two">
+<div class="field"><label>推薦隊伍人數</label><select id="teamLimit"><option value="5">5 隻</option><option value="7">7 隻</option><option value="10" selected>10 隻</option></select></div>
+<div class="field"><label>對策目標</label><select id="teamMode"><option value="balanced">平衡配置（預設）</option><option value="counter">優先屬性對策</option><option value="damage">優先輸出能力</option><option value="range">優先射程與生存</option></select></div>
+</div>
+<div class="toolbar" style="margin-top:10px"><button class="btn primary" id="recommendTeam">推薦隊伍</button><button class="btn" id="openStageForTeam">返回選擇關卡</button></div>
+<div id="teamResult"></div>
+</div>
+</section>
+
+<section class="pane" id="pane-damage">
+<div class="panel">
+<h2>角色對指定敵人的傷害計算</h2>
+<div class="notice">攻擊資料使用角色形態的資料庫基礎值。等級、本能、超本能、寶物或其他強化不會由工具猜測，請用倍率欄位填入你遊戲內的實際強化結果。</div>
+<div class="fields two">
+<div class="field"><label>我方角色／形態</label><select id="damageCat"></select></div>
+<div class="field"><label>關卡敵人</label><select id="damageEnemy"></select></div>
+<div class="field"><label>我方攻擊倍率</label><input id="damageMultiplier" type="number" min="0" step="0.01" value="1"></div>
+<div class="field"><label>預估命中率（%）</label><input id="damageHitRate" type="number" min="0" max="100" step="1" value="100"></div>
+</div>
+<div class="toolbar" style="margin-top:10px"><button class="btn primary" id="calculateDamage">計算傷害</button><button class="btn" id="useStageEnemy">重新載入目前關卡敵人</button></div>
+<div id="damageResult"></div>
+</div>
+</section>
+
+<section class="pane" id="pane-drops">
+<div class="panel">
+<h2>素材掉落地圖查詢</h2>
+<p class="muted">資料由 Battle Cats Info 的地圖素材權重與關卡能量／最大素材量推算，會列出各地圖在資料倍率方案下較有效率的關卡。不是即時活動表，也不會把估算值當成官方保證掉落率。</p>
+<div class="fields">
+<div class="field"><label>搜尋素材</label><input id="materialSearch" placeholder="例如：黃金、宇宙石、鋼製齒輪"></div>
+<div class="field"><label>資料倍率方案</label><select id="materialMultiplier"><option value="0">方案 1</option><option value="1">方案 2</option><option value="2" selected>方案 3</option><option value="3">方案 4</option></select></div>
+<div class="field"><label>目標素材數量</label><input id="materialGoal" type="number" min="1" value="10"></div>
+</div>
+<div id="materialNameList" class="muted" style="margin-top:7px"></div>
+<div id="materialResult"></div>
+</div>
+</section>
+
+<section class="pane" id="pane-progress">
+<div class="panel">
+<h2>寶物完成度追蹤</h2>
+<p class="muted">讀取台版資料中的寶物名稱與地區，依世界篇、未來篇、宇宙篇分組。每個寶物可記錄未取得、粗劣、普通或最高級。</p>
+<div id="treasureSummary" class="metrics"></div>
+<div id="treasureGroups"></div>
+</div>
+<div class="panel">
+<h2>User Rank 進度</h2>
+<p class="muted">輸入目前 User Rank 與個人目標，追蹤自己的提升進度。此欄位只記錄你輸入的數值，不會推測未經確認的獎勵門檻。</p>
+<div class="fields two">
+<div class="field"><label>目前 User Rank</label><input id="currentRank" type="number" min="0" step="1" value="0"></div>
+<div class="field"><label>目標 User Rank</label><input id="targetRank" type="number" min="1" step="1" value="1000"></div>
+</div>
+<div class="toolbar" style="margin-top:10px"><button class="btn primary" id="saveRank">儲存 User Rank</button></div>
+<div id="rankResult"></div>
+</div>
+</section>
+
+<footer>
+資料來源：<a class="inline" href="https://battlecatsinfo.github.io/" target="_blank" rel="noopener">Battle Cats Info</a>。關卡倍率、素材掉落及其他資料可能隨上游資料更新而變更。<br>
+貓戰實驗室為粉絲自製工具，非 PONOS 官方網站。推薦隊伍與傷害估算不等於逐幀戰鬥模擬。
+</footer>
+</main>
+<script>
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var clamp=function(n,a,b){return Math.max(a,Math.min(b,n));};
+var DATA='https://raw.githubusercontent.com/battlecatsinfo/battlecatsinfo.github.io/master/data/';
+var rarityNames=['基本','EX','稀有','激稀有','超激稀有','傳說稀有'];
+var traitNames=[{bit:1,name:'紅色'},{bit:2,name:'漂浮'},{bit:4,name:'黑色'},{bit:8,name:'鋼鐵'},{bit:16,name:'天使'},{bit:32,name:'異星'},{bit:64,name:'不死'},{bit:128,name:'古代／遺物'},{bit:256,name:'無屬性'},{bit:2048,name:'惡魔'},{bit:8192,name:'超獸'},{bit:32768,name:'超賢者'}];
+var cats=[],unitForms=[],enemies=[],maps=[],stages=[],items=[],treasureLocations=[],selectedStage=null,stageSpawns=[],materialRows=[],mapById=new Map(),enemyById=new Map(),groupNames=new Map(),stageByMap=new Map(),dbReady=false;
+var store={owned:{},stock:{},progress:{},customGoals:[],events:[],treasures:{},userRank:{current:0,target:1000}};
+function parseTSV(t){var lines=String(t||'').replace(/^\uFEFF/,'').trimEnd().split(/\r?\n/);if(!lines.length)return[];var h=lines[0].split('\t');return lines.slice(1).filter(function(x){return x.length>0;}).map(function(line){var c=line.split('\t'),o={};h.forEach(function(k,i){o[k]=c[i]===undefined?'':c[i];});return o;});}
+function n(v){var x=Number(v);return Number.isFinite(x)?x:0;}
+function b36(v,fallback){var x=parseInt(String(v==null?'':v).trim(),36);return Number.isFinite(x)?x:(fallback==null?0:fallback);}
+function fmt(v){return Math.round(n(v)).toLocaleString('en-US');}
+function frameTime(v){return (n(v)/30).toFixed(2)+' 秒';}
+function loadStore(){try{var old=JSON.parse(localStorage.getItem('bcl_player_data_v1')||'{}');store=Object.assign(store,old);store.owned=store.owned||{};store.treasures=store.treasures||{};store.userRank=Object.assign({current:0,target:1000},store.userRank||{});}catch(e){}}
+function saveStore(){try{localStorage.setItem('bcl_player_data_v1',JSON.stringify(store));}catch(e){alert('本機儲存空間不足，請先匯出玩家資料備份。');}}
+function formKey(id,fi){return String(id)+'-'+String(fi);}
+function imageUrl(id,fi){return 'https://battlecatsinfo.github.io/img/u/'+id+'/'+fi+'.png';}
+function traitsText(mask){var a=traitNames.filter(function(t){return (n(mask)&t.bit)!==0;}).map(function(t){return t.name;});return a.length?a.join('、'):'未標示屬性';}
+function bitCount(v){var c=0;while(v){v&=v-1;c++;}return c;}
+function buildCats(catText,statText){var cr=parseTSV(catText),sr=parseTSV(statText),byId=new Map();sr.forEach(function(r){var id=n(r.id);if(!byId.has(id))byId.set(id,[]);byId.get(id).push({name:r.name_tw||r.name_jp||('角色 '+id),jp:r.name_jp||'',hp:n(r.health_point),kb:n(r.knockbacks),speed:n(r.speed),range:n(r.range),preswing:[n(r.preswing_1),n(r.preswing_2),n(r.preswing_3)],atk:[n(r.attack_power_1),n(r.attack_power_2),n(r.attack_power_3)],cycle:n(r.attack_frequency),trait:n(r.trait),ability:r.ability||'',cd:n(r.cd)});});cats=cr.map(function(r,id){return{id:id,rarity:n(r.rarity),forms:byId.get(id)||[]};}).filter(function(c){return c.forms.length&&c.rarity>=0&&c.rarity<=5;});unitForms=[];cats.forEach(function(c){c.forms.forEach(function(f,fi){unitForms.push({id:c.id,fi:fi,name:f.name,rarity:c.rarity,stats:f});});});}
+function buildEnemies(text){enemies=parseTSV(text).map(function(r){return{id:n(r.id),name:r.name_tw||r.name_jp||('敵人 '+r.id),hp:n(r.health_point),atk:[n(r.attack_power_1),n(r.attack_power_2),n(r.attack_power_3)],cycle:n(r.attack_frequency),range:n(r.range),speed:n(r.speed),trait:n(r.trait),ability:r.ability||'',kb:n(r.knockbacks)};});enemyById=new Map(enemies.map(function(e){return[e.id,e];}));}
+function decodeMag(raw){var a=String(raw||'').split('+').map(function(x){return b36(x,100);});var hp=a.length?a[0]:100,atk=a.length>1?a[1]:hp;if(hp<=0)hp=100;if(atk<=0)atk=100;return{hp:hp,atk:atk,raw:raw||'100'};}
+function parseSpawns(raw){if(!raw)return[];return raw.split('|').map(function(chunk){var p=chunk.split(','),id=b36(p[0],-1),mag=decodeMag(p[7]);if(id<0)return null;var enemy=enemyById.get(id);if(!enemy)return null;return{enemy:enemy,enemyId:id,magHp:mag.hp,magAtk:mag.atk,rawMag:mag.raw,fields:p.slice(1,7)};}).filter(Boolean);}
+function buildWorld(mapText,stageText,schemeText){var mapRows=parseTSV(mapText),stageRows=parseTSV(stageText),scheme=JSON.parse(schemeText);groupNames=new Map();((scheme.categories&&scheme.categories.default)||[]).forEach(function(c){groupNames.set(n(c.group),c.name);});mapById=new Map();maps=mapRows.map(function(r){var id=b36(r.id),group=Math.floor(id/1000),mapIndex=id%1000,drop=(r.materialdrop||'').split(',').filter(Boolean).map(function(x){return b36(x);}),stars=(r.stars||'').split(',').filter(Boolean).map(Number),mult=(r.multiplier||'').split(',').filter(Boolean).map(Number);return{id:id,rawId:r.id,name:r.name_tw||r.name_jp||('地圖 '+r.id),jp:r.name_jp||'',group:group,groupName:groupNames.get(group)||('其他類別 '+group),index:mapIndex,stars:stars,materialdrop:drop,multiplier:mult};});maps.forEach(function(m){mapById.set(m.id,m);});stageByMap=new Map();stages=stageRows.map(function(r){var id=b36(r.id),group=Math.floor(id/1000000),mapIndex=Math.floor((id%1000000)/1000),mapId=group*1000+mapIndex,map=mapById.get(mapId);var item={id:id,rawId:r.id,name:r.name_tw||r.name_jp||('關卡 '+r.id),jp:r.name_jp||'',xp:b36(r.xp),hp:n(r.health),energy:b36(r.energy),length:n(r.len),difficulty:n(r.difficulty),maxMaterial:n(r.maxmaterial),mapId:mapId,map:map||null,group:group,groupName:map?map.groupName:(groupNames.get(group)||('其他類別 '+group)),spawns:[]};item.spawns=parseSpawns(r.enemy_lines||'');if(!stageByMap.has(mapId))stageByMap.set(mapId,[]);stageByMap.get(mapId).push(item);return item;});stages.sort(function(a,b){return a.id-b.id;});return scheme;}
+function buildItems(text){items=parseTSV(text);}
+function buildTreasures(text){var raw=JSON.parse(text),seen=new Map();raw.forEach(function(t){(t.content||[]).forEach(function(row){var id=String(row[0]||''),m=id.match(/^(\d+)-(\d+)$/);if(!m||seen.has(id))return;seen.set(id,{id:id,chapter:Number(m[1]),index:Number(m[2]),country:row[1]||('地區 '+m[2]),name:row[2]||'寶物'});});});treasureLocations=Array.from(seen.values()).sort(function(a,b){return a.chapter-b.chapter||a.index-b.index;});}
+function itemLabel(id){var it=items[id];return it&&(it.tw||it.jp)||('素材 ID '+id);}
+function groupMaterialIds(g,scheme){var ids=(scheme.material_drops||[]).map(Number);if(g===0)return ids.slice(0,7);if(g===9)return ids.slice(0,8);if(g===16)return ids.slice(8,16);return[];}
+function buildMaterialRows(scheme){materialRows=[];maps.forEach(function(m){if([0,9,16].indexOf(m.group)<0||!m.materialdrop.length)return;var ids=groupMaterialIds(m.group,scheme),start=m.group===16?9:1,weights=m.materialdrop.slice(start,start+ids.length),noDrop=m.materialdrop[0]||0,sum=weights.reduce(function(a,b){return a+b;},0);if(!sum)return;var chanceTotal=clamp(100-noDrop,0,100),candidates=stageByMap.get(m.id)||[];var multipliers=m.multiplier.length?m.multiplier:[1];ids.forEach(function(itemId,i){var probability=chanceTotal*weights[i]/sum;if(probability<=0)return;var name=itemLabel(itemId);multipliers.forEach(function(mult,mi){var best=null,bestScore=-1;candidates.forEach(function(st){if(st.energy<=0||st.maxMaterial<=0)return;var score=st.maxMaterial*mult/st.energy;if(score>bestScore){bestScore=score;best=st;}});if(!best)return;var amount=Math.round(best.maxMaterial*mult),expected=probability/100*amount;materialRows.push({itemId:itemId,name:name,map:m,stage:best,probability:probability,amount:amount,expected:expected,energy:best.energy,efficiency:expected/best.energy,scheme:mi,multiplier:mult});});});});}
+function switchTab(name){document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('active',b.dataset.tab===name);});document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('active',p.id==='pane-'+name);});}
+function setupStageFilters(){var catsFound=Array.from(new Set(maps.map(function(m){return m.group;}))).sort(function(a,b){return a-b;});$('stageCategory').innerHTML='<option value="all">全部類別</option>'+catsFound.map(function(g){return'<option value="'+g+'">'+esc(groupNames.get(g)||('其他類別 '+g))+'</option>';}).join('');updateMapFilter();}
+function updateMapFilter(){var g=$('stageCategory').value,arr=maps.filter(function(m){return g==='all'||m.group===Number(g);}).sort(function(a,b){return a.name.localeCompare(b.name,'zh-Hant');});$('stageMap').innerHTML='<option value="all">全部地圖</option>'+arr.map(function(m){return'<option value="'+m.id+'">'+esc(m.name)+' · '+esc(m.groupName)+'</option>';}).join('');}
+function stageCard(st){var uniq=new Set(st.spawns.map(function(s){return s.enemyId;}));return'<article class="entry"><div class="rowhead"><h3>'+esc(st.name)+'</h3><span class="pill">ID '+esc(st.rawId)+'</span></div><p>'+esc(st.groupName)+'／'+esc(st.map?st.map.name:'未分類地圖')+'</p><div class="meta"><span class="pill">體力 '+fmt(st.energy)+'</span><span class="pill">敵人 '+uniq.size+' 種</span><span class="pill">城堡 HP '+fmt(st.hp)+'</span></div><div class="rowhead"><small class="muted">XP '+fmt(st.xp)+(st.difficulty?' · 難度 '+st.difficulty:'')+'</small><button class="btn primary" data-stage="'+st.id+'">查看</button></div></article>';}
+function renderStages(){var q=$('stageSearch').value.trim().toLowerCase(),g=$('stageCategory').value,mid=$('stageMap').value;var arr=stages.filter(function(s){return(g==='all'||s.group===Number(g))&&(mid==='all'||s.mapId===Number(mid))&&(!q||s.name.toLowerCase().indexOf(q)>=0||(s.map&&s.map.name.toLowerCase().indexOf(q)>=0)||String(s.id)===q||s.rawId.toLowerCase()===q);});$('stageCount').textContent='符合 '+arr.length.toLocaleString()+' 個關卡 · 顯示前 60 個';$('stageResults').innerHTML=arr.slice(0,60).map(stageCard).join('')||'<div class="empty">沒有符合的關卡。試試較短的關鍵字，或將類別／地圖篩選改為全部。</div>';}
+function spawnSummary(sp){var e=sp.enemy;var hp=e.hp*sp.magHp/100,atk=e.atk.reduce(function(a,b){return a+b;},0)*sp.magAtk/100,dps=e.cycle>0?atk*30/e.cycle:0;return{hp:hp,atk:atk,dps:dps};}
+function stageDetails(st){selectedStage=st;stageSpawns=st.spawns.slice();$('stageDetail').className='';var unique={};st.spawns.forEach(function(s){var key=s.enemyId+'-'+s.magHp+'-'+s.magAtk;if(!unique[key])unique[key]=Object.assign({lines:0},s);unique[key].lines++;});var rows=Object.keys(unique).map(function(k){var s=unique[k],z=spawnSummary(s);return'<tr><td><b>'+esc(s.enemy.name)+'</b><small>ID '+s.enemyId+' · '+esc(traitsText(s.enemy.trait))+'</small></td><td>'+fmt(z.hp)+'<small>HP × '+s.magHp+'%</small></td><td>'+fmt(z.atk)+'<small>DPS '+fmt(z.dps)+'</small></td><td>'+s.enemy.range+'</td><td>'+s.lines+' 條</td></tr>';}).join('');var map=st.map;$('stageDetail').innerHTML='<div class="rowhead"><div><h2>'+esc(st.name)+'</h2><div class="muted">'+esc(st.groupName)+'／'+esc(map?map.name:'未分類地圖')+' · 關卡 ID '+esc(st.rawId)+'</div></div><span class="pill">敵人 '+Object.keys(unique).length+' 種</span></div><div class="metrics"><div class="metric"><b>'+fmt(st.energy)+'</b><span>統率力</span></div><div class="metric"><b>'+fmt(st.xp)+'</b><span>過關 XP</span></div><div class="metric"><b>'+fmt(st.hp)+'</b><span>城堡 HP</span></div><div class="metric"><b>'+st.spawns.length+'</b><span>敵人出場設定</span></div></div><h3>敵人組合與倍率</h3><div class="tablewrap"><table class="table"><thead><tr><th>敵人</th><th>關卡 HP</th><th>關卡攻擊</th><th>射程</th><th>出場配置</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="notice">倍率取自關卡敵人設定欄位，HP 與攻擊倍率可分開顯示。出場設定保留為資料列數量；此頁不模擬敵人生成時間軸、塔血觸發或隨機出場細節。</div><details class="treasuregroup"><summary>查看原始敵人出場設定欄位</summary><div style="padding:0 12px 12px">'+st.spawns.map(function(s){return'<div class="muted">'+esc(s.enemy.name)+'：'+esc(s.fields.join(', '))+' · 倍率 '+esc(s.rawMag)+'</div>';}).join('')+'</div></details><div class="toolbar" style="margin-top:12px"><button class="btn primary" id="detailTeam">用這關推薦隊伍</button><button class="btn" id="detailDamage">計算對這關敵人的傷害</button></div>';}
+function getOwnedForms(){return Object.keys(store.owned||{}).map(function(k){var r=store.owned[k],c=cats[n(r.id)],f=c&&c.forms[n(r.fi)];return c&&f?{key:k,record:r,cat:c,form:f}:null;}).filter(Boolean);}
+function renderOwnedCount(){var a=getOwnedForms();$('ownedCount').textContent='已收藏 '+a.length+' 位角色';$('teamStageStatus').textContent=selectedStage?'目前目標：'+selectedStage.name+' · '+stageSpawns.length+' 條敵人出場設定':'請先到「關卡資料庫」選擇關卡。';}
+function recommend(){var owned=getOwnedForms();if(!selectedStage){$('teamResult').innerHTML='<div class="warning">請先在關卡資料庫選擇關卡。</div>';return;}if(!owned.length){$('teamResult').innerHTML='<div class="warning">你的收藏目前沒有角色。先到一般玩家工具箱加入角色，再回來推薦隊伍。</div>';return;}var targets=stageSpawns.map(function(s){return s.enemy;}).filter(function(e,i,a){return a.findIndex(function(x){return x.id===e.id;})===i;});var targetMask=targets.reduce(function(a,e){return a|e.trait;},0),maxRange=targets.reduce(function(a,e){return Math.max(a,e.range);},0),mode=$('teamMode').value,limit=n($('teamLimit').value)||10;var candidates=owned.map(function(x){var s=x.form,dps=s.cycle>0?s.atk.reduce(function(a,b){return a+b;},0)*30/s.cycle:0,match=x.form.trait&targetMask,covered=targets.filter(function(e){return (x.form.trait&e.trait)!==0;}).length;return Object.assign(x,{dps:dps,match:match,coverage:covered,baseScore:0});});var maxDps=Math.max.apply(null,candidates.map(function(x){return x.dps;})),maxHp=Math.max.apply(null,candidates.map(function(x){return x.form.hp;})),maxUnitRange=Math.max.apply(null,candidates.map(function(x){return x.form.range;}));candidates.forEach(function(x){var dmg=maxDps?x.dps/maxDps:0,hp=maxHp?x.form.hp/maxHp:0,range=maxUnitRange?x.form.range/maxUnitRange:0,cov=targets.length?x.coverage/targets.length:0,traitCount=bitCount(x.match);if(mode==='counter')x.baseScore=cov*62+traitCount*5+dmg*17+hp*8+range*8;else if(mode==='damage')x.baseScore=dmg*55+cov*20+range*15+hp*10;else if(mode==='range')x.baseScore=range*35+hp*25+cov*25+dmg*15;else x.baseScore=cov*42+traitCount*4+dmg*25+hp*14+range*15;});var picks=[],covered=0,remaining=candidates.slice();while(picks.length<limit&&remaining.length){remaining.sort(function(a,b){var marginalA=bitCount(a.match&~covered),marginalB=bitCount(b.match&~covered);return(b.baseScore+marginalB*3)-(a.baseScore+marginalA*3);});var pick=remaining.shift();pick.reason=[];var names=traitNames.filter(function(t){return(pick.match&t.bit)!==0;}).map(function(t){return t.name;});if(names.length)pick.reason.push('對策：'+names.join('、'));pick.reason.push('DPS '+fmt(pick.dps));pick.reason.push('HP '+fmt(pick.form.hp));pick.reason.push('射程 '+pick.form.range);picks.push(pick);covered|=pick.match;}$('teamResult').innerHTML='<div class="result"><div class="big">'+picks.length+' / '+limit+' 位</div><b>依目前關卡敵人組合完成推薦</b><div class="metrics"><div class="metric"><b>'+targets.length+'</b><span>不同敵人種類</span></div><div class="metric"><b>'+bitCount(targetMask)+'</b><span>敵方屬性種類</span></div><div class="metric"><b>'+owned.length+'</b><span>可用收藏角色</span></div><div class="metric"><b>'+bitCount(covered)+'</b><span>隊伍覆蓋屬性</span></div></div></div><div class="cardlist">'+picks.map(function(x,i){return'<article class="entry"><div class="rowhead"><h3>#'+(i+1)+' '+esc(x.form.name)+'</h3><span class="pill">'+rarityNames[x.cat.rarity]+'</span></div><div class="meta"><span class="pill">Lv '+n(x.record.level)+'+'+n(x.record.plus)+'</span><span class="pill">DPS '+fmt(x.dps)+'</span><span class="pill">HP '+fmt(x.form.hp)+'</span><span class="pill">射程 '+x.form.range+'</span></div><p>'+esc(x.reason.join(' · '))+'</p><small class="muted">收藏 ID '+x.key+' · 形態 '+(x.record.fi+1)+'</small></article>';}).join('')+'</div><div class="warning">這是依角色資料庫中的對策屬性、基礎 DPS、HP 與射程做的啟發式推薦。沒有推算 Combo、本能、超本能、等級成長公式、攻擊動畫、控場機率或關卡時間軸；請把它當作候選隊伍，不是保證通關答案。</div>';}
+function populateUnitSelect(){var opts=unitForms.map(function(x){return'<option value="'+formKey(x.id,x.fi)+'">'+esc(x.name)+' · '+rarityNames[x.rarity]+' · 形態 '+(x.fi+1)+'</option>';}).join('');$('damageCat').innerHTML=opts;populateDamageTargets();}
+function populateDamageTargets(){var options=[];if(selectedStage&&stageSpawns.length){options=stageSpawns.map(function(s,i){return'<option value="stage:'+i+'">'+esc(s.enemy.name)+' · HP ×'+s.magHp+'%／攻擊 ×'+s.magAtk+'%</option>';});}else{options=enemies.slice(0,300).map(function(e){return'<option value="enemy:'+e.id+'">'+esc(e.name)+' · 基礎數值</option>';});}$('damageEnemy').innerHTML=options.join('')||'<option value="">沒有可選敵人</option>';}
+function targetInfo(){var v=$('damageEnemy').value;if(v.indexOf('stage:')===0&&selectedStage){var s=stageSpawns[n(v.split(':')[1])];if(s)return{enemy:s.enemy,hpMult:s.magHp,atkMult:s.magAtk,stage:true};}var id=n(v.split(':')[1]),e=enemyById.get(id);return e?{enemy:e,hpMult:100,atkMult:100,stage:false}:null;}
+function calculateDamage(){var key=$('damageCat').value,p=key.split('-'),cat=cats[n(p[0])],form=cat&&cat.forms[n(p[1])],t=targetInfo();if(!form||!t){$('damageResult').innerHTML='<div class="warning">找不到角色或敵人資料。</div>';return;}var multiplier=Math.max(0,n($('damageMultiplier').value)),hit=clamp(n($('damageHitRate').value),0,100)/100,perHits=form.atk.map(function(x){return x*multiplier;}),raw=perHits.reduce(function(a,b){return a+b;},0),effective=raw*hit,enemyHp=t.enemy.hp*t.hpMult/100,cycle=Math.max(1,form.cycle),dps=raw*30/cycle*hit,rounds=effective>0?Math.ceil(enemyHp/effective):Infinity,seconds=Number.isFinite(rounds)?((Math.max(0,rounds-1)*cycle+Math.max(0,form.preswing[0]))/30):Infinity,enemyAtk=t.enemy.atk.reduce(function(a,b){return a+b;},0)*t.atkMult/100,enemyDps=t.enemy.cycle>0?enemyAtk*30/t.enemy.cycle:0;$('damageResult').innerHTML='<div class="result"><div class="big">'+fmt(dps)+' DPS</div><b>'+esc(form.name)+' → '+esc(t.enemy.name)+'</b><div class="metrics"><div class="metric"><b>'+fmt(enemyHp)+'</b><span>目標關卡 HP</span></div><div class="metric"><b>'+fmt(raw)+'</b><span>每輪理論總傷害</span></div><div class="metric"><b>'+(Number.isFinite(rounds)?fmt(rounds):'—')+'</b><span>估算攻擊輪數</span></div><div class="metric"><b>'+(Number.isFinite(seconds)?seconds.toFixed(2)+' 秒':'—')+'</b><span>估算擊倒時間</span></div><div class="metric"><b>'+fmt(enemyAtk)+'</b><span>敵方單輪攻擊（關卡倍率後）</span></div><div class="metric"><b>'+fmt(enemyDps)+'</b><span>敵方理論 DPS</span></div></div><h3>我方三段攻擊</h3><p class="muted">'+perHits.map(function(x,i){return'第 '+(i+1)+' 段 '+fmt(x);}).join('　／　')+' · 攻擊週期 '+cycle+' F · 首次出手 '+form.preswing[0]+' F（'+frameTime(form.preswing[0])+'）</p><p class="muted">敵人屬性：'+esc(traitsText(t.enemy.trait))+' · 我方命中率假設 '+Math.round(hit*100)+'% · 我方倍率 ×'+multiplier.toFixed(2)+'</p></div><div class="warning">估算假設三段攻擊都命中同一目標，未模擬遠方／全方位攻擊命中區間、無風帶、KB 中斷、攻擊動畫、妨害、護盾、傷害減免與敵我位置。命中率為你自行設定的期望值；實際戰鬥可能有落差。</div>';}
+function buildMaterialView(){var q=$('materialSearch').value.trim().toLowerCase(),mi=n($('materialMultiplier').value),goal=Math.max(1,n($('materialGoal').value)||1),available=materialRows.filter(function(x){return x.scheme===mi&&(!q||x.name.toLowerCase().indexOf(q)>=0||String(x.itemId)===q);});available.sort(function(a,b){return b.efficiency-a.efficiency;});var unique=new Map();available.forEach(function(x){var k=x.itemId;var old=unique.get(k);if(!old||x.efficiency>old.efficiency)unique.set(k,x);});$('materialNameList').textContent='資料內可查素材 '+Array.from(unique.values()).map(function(x){return x.name;}).filter(function(x,i,a){return a.indexOf(x)===i;}).slice(0,20).join('、');$('materialResult').innerHTML=available.length?'<div class="notice">找到 '+available.length+' 個素材－地圖資料組合。按每點統率力的預期素材量由高至低排序。</div><div class="tablewrap"><table class="table"><thead><tr><th>素材</th><th>關卡／地圖</th><th>每場掉落率</th><th>估算素材量</th><th>統率力</th><th>每點統率力</th><th>目標估算</th></tr></thead><tbody>'+available.slice(0,100).map(function(x){var runs=x.expected>0?Math.ceil(goal/x.expected):Infinity,energy=Number.isFinite(runs)?runs*x.energy:Infinity;return'<tr><td><b>'+esc(x.name)+'</b><small>ID '+x.itemId+'</small></td><td><b>'+esc(x.stage.name)+'</b><small>'+esc(x.map.groupName)+'／'+esc(x.map.name)+'</small><button class="btn" data-material-stage="'+x.stage.id+'">查看關卡</button></td><td>'+x.probability.toFixed(2)+'%</td><td>'+x.expected.toFixed(3)+'<small>每場約 '+x.amount+' 次素材機會</small></td><td>'+fmt(x.energy)+'</td><td>'+x.efficiency.toFixed(5)+'</td><td>'+(Number.isFinite(runs)?fmt(runs)+' 場／'+fmt(energy)+' 體力':'無法估算')+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">找不到符合素材。請改用素材名稱片段，或檢查上游素材資料是否已載入。</div>';}
+function renderTreasure(){var chapters=[{id:0,name:'世界篇'},{id:1,name:'未來篇'},{id:2,name:'宇宙篇'}],summary=[];$('treasureGroups').innerHTML=chapters.map(function(ch,idx){var a=treasureLocations.filter(function(t){return t.chapter===ch.id;}),done=a.filter(function(t){return n(store.treasures[t.id])>0;}).length,gold=a.filter(function(t){return n(store.treasures[t.id])===3;}).length;summary.push({name:ch.name,total:a.length,done:done,gold:gold});return'<details class="treasuregroup" '+(idx===0?'open':'')+'><summary>'+ch.name+' · 已取得 '+done+' / '+a.length+' · 最高級 '+gold+'</summary><div class="treasuregrid">'+a.map(function(t){return'<label class="treasure-row"><span>'+esc(t.country)+'<small class="muted" style="display:block">'+esc(t.name)+'</small></span><select data-treasure="'+esc(t.id)+'"><option value="0" '+(n(store.treasures[t.id])===0?'selected':'')+'>未取得</option><option value="1" '+(n(store.treasures[t.id])===1?'selected':'')+'>粗劣</option><option value="2" '+(n(store.treasures[t.id])===2?'selected':'')+'>普通</option><option value="3" '+(n(store.treasures[t.id])===3?'selected':'')+'>最高級</option></select></label>';}).join('')+'</div></details>';}).join('');$('treasureSummary').innerHTML=summary.map(function(x){return'<div class="metric"><b>'+x.done+' / '+x.total+'</b><span>'+x.name+' 已取得 · 最高級 '+x.gold+'</span></div>';}).join('');}
+function renderRank(){var c=n(store.userRank.current),t=Math.max(1,n(store.userRank.target)),pct=clamp(c/t*100,0,100),remaining=Math.max(0,t-c);$('currentRank').value=c;$('targetRank').value=t;$('rankResult').innerHTML='<div class="result"><div class="big">'+pct.toFixed(1)+'%</div><b>目標 User Rank '+fmt(t)+'</b><div class="bar"><i style="width:'+pct+'%"></i></div><div class="metrics"><div class="metric"><b>'+fmt(c)+'</b><span>目前 User Rank</span></div><div class="metric"><b>'+fmt(remaining)+'</b><span>距離目標還差</span></div></div></div>';}
+async function fetchText(file){var r=await fetch(DATA+file,{cache:'no-cache'});if(!r.ok)throw new Error(file+' HTTP '+r.status);return r.text();}
+async function loadData(){dbReady=false;$('dataStatus').textContent='正在下載角色、敵人、地圖、關卡與寶物資料…';$('stageResults').innerHTML='';$('stageDetail').textContent='資料載入中…';try{loadStore();var names=['cat.tsv','catstat.tsv','enemy.tsv','map.tsv','stage.tsv','stage_scheme.json','titem.tsv','config.json'];var data=await Promise.all(names.map(fetchText));buildCats(data[0],data[1]);buildEnemies(data[2]);var scheme=buildWorld(data[3],data[4],data[5]);buildItems(data[6]);var cfg=JSON.parse(data[7]);try{buildTreasures(await fetchText('treasure.json'));}catch(e){treasureLocations=[];}buildMaterialRows(scheme);setupStageFilters();populateUnitSelect();renderStages();renderOwnedCount();renderTreasure();renderRank();buildMaterialView();dbReady=true;$('dataStatus').textContent='台版 '+(cfg.taiwan||'未知')+' · '+cats.length+' 個角色條目／'+unitForms.length+' 個角色形態 · '+enemies.length+' 種敵人 · '+maps.length+' 張地圖 · '+stages.length.toLocaleString()+' 個關卡 · 資料已載入';$('stageDetail').className='empty';$('stageDetail').textContent='從上方搜尋結果選擇一個關卡，即可查看敵人組合、倍率、體力與關卡資訊。';}catch(e){$('dataStatus').textContent='資料載入失敗：'+e.message+'。請確認網路後按「重新載入資料」。';$('stageDetail').innerHTML='<div class="error">'+esc(e.message)+'</div>';console.error(e);}}
+$('reloadData').onclick=loadData;
+$('stageCategory').onchange=function(){updateMapFilter();renderStages();};$('stageMap').onchange=renderStages;$('stageSearch').onkeydown=function(e){if(e.key==='Enter')renderStages();};$('searchStages').onclick=renderStages;$('clearStageSearch').onclick=function(){$('stageSearch').value='';$('stageCategory').value='all';updateMapFilter();$('stageMap').value='all';renderStages();};
+$('stageResults').onclick=function(e){var b=e.target.closest('[data-stage]');if(!b)return;var st=stages.find(function(x){return x.id===Number(b.dataset.stage);});if(st){stageDetails(st);populateDamageTargets();}};
+$('stageDetail').onclick=function(e){if(e.target.closest('#detailTeam')){renderOwnedCount();switchTab('team');recommend();}if(e.target.closest('#detailDamage')){populateDamageTargets();switchTab('damage');}};
+$('recommendTeam').onclick=recommend;$('openStageForTeam').onclick=function(){switchTab('stages');};
+$('calculateDamage').onclick=calculateDamage;$('useStageEnemy').onclick=function(){populateDamageTargets();$('damageResult').innerHTML='';};
+$('materialSearch').oninput=buildMaterialView;$('materialMultiplier').onchange=buildMaterialView;$('materialGoal').oninput=buildMaterialView;
+$('materialResult').onclick=function(e){var b=e.target.closest('[data-material-stage]');if(!b)return;var st=stages.find(function(x){return x.id===Number(b.dataset.materialStage);});if(st){stageDetails(st);populateDamageTargets();switchTab('stages');}};
+$('treasureGroups').onchange=function(e){var s=e.target.closest('[data-treasure]');if(!s)return;store.treasures[s.dataset.treasure]=Number(s.value);saveStore();renderTreasure();};
+$('saveRank').onclick=function(){store.userRank={current:Math.max(0,Math.floor(n($('currentRank').value))),target:Math.max(1,Math.floor(n($('targetRank').value)))};saveStore();renderRank();};
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){switchTab(b.dataset.tab);if(b.dataset.tab==='team')renderOwnedCount();if(b.dataset.tab==='damage')populateDamageTargets();if(b.dataset.tab==='drops')buildMaterialView();if(b.dataset.tab==='progress'){renderTreasure();renderRank();}};});
+loadData();
+</script>
+</body>
+</html>
