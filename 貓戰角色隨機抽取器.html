@@ -26,7 +26,7 @@ footer{margin-top:18px;color:#71859a;font-size:11px;line-height:1.7}footer a{col
 <div class="wrap">
   <header class="top">
     <div class="brand"><div class="logo">ฅ</div><div><div class="eyebrow">THE BATTLE CATS · RANDOM PICKER</div><h1>貓戰・隨機角色抽取器</h1></div></div>
-    <div class="version">台版資料篩選：15.7.1</div>
+    <div class="version" id="versionBadge">台版資料：讀取中…</div>
   </header>
   <p class="intro">從貓咪大軍中隨機挑選角色。可以指定稀有度、連抽數量與顯示形態；切換形態時，角色名稱和圖片會同步更新。</p>
   <section class="stats" aria-label="角色統計">
@@ -77,7 +77,7 @@ footer{margin-top:18px;color:#71859a;font-size:11px;line-height:1.7}footer a{col
     </main>
   </div>
   <footer>
-    <div>角色資料來源：<a href="https://github.com/battlecatsinfo/battlecatsinfo.github.io" target="_blank" rel="noopener">Battle Cats Info（GitHub）</a>；抽取名單依 15.7 資料線篩選，排除 16.0 之後新增單位。</div>
+    <div>角色資料來源：<a href="https://github.com/battlecatsinfo/battlecatsinfo.github.io" target="_blank" rel="noopener">Battle Cats Info（GitHub）</a>；名單依資料站的台版版本設定自動篩選，角色名稱、形態與圖片隨資料更新。</div>
     <div class="small-print">非官方粉絲工具。遊戲名稱、角色名稱及角色圖像之權利均屬 PONOS 與各合作作品權利人；本工具不代表官方。</div>
   </footer>
 </div>
@@ -85,7 +85,8 @@ footer{margin-top:18px;color:#71859a;font-size:11px;line-height:1.7}footer a{col
 'use strict';
 const DATA_BASE='https://raw.githubusercontent.com/battlecatsinfo/battlecatsinfo.github.io/master/data/';
 const ICON_BASE='https://battlecatsinfo.github.io/img/u/';
-const VERSION_LIMIT=150700; // 台版 15.7.1 對應的 15.7 資料線；15.7.1 為修正更新
+let VERSION_LIMIT=150700; // 斷網快取相容預設值；正常載入時由 config.json 覆寫
+let DATA_VERSION='15.7';
 const RARITY_NAMES=['基本','EX','稀有','激稀有','超激稀有','傳說稀有'];
 const RARITY_COLORS=['#b8c5d0','#a3aeb9','#71c7a3','#67b9eb','#e5aa61','#d18dec'];
 let cats=[];
@@ -94,6 +95,16 @@ let lastDraw=[];
 let shownRoster=false;
 const $=id=>document.getElementById(id);
 
+function versionToCode(version){
+  const match=String(version||'').trim().match(/^(\\d+)(?:\\.(\\d+))?(?:\\.(\\d+))?/);
+  if(!match) throw new Error('台版資料版本格式不正確：'+version);
+  return Number(match[1])*10000+Number(match[2]||0)*100+Number(match[3]||0);
+}
+function applyDataConfig(config){
+  if(!config || !config.taiwan) throw new Error('資料站沒有提供台版版本');
+  DATA_VERSION=String(config.taiwan);
+  VERSION_LIMIT=versionToCode(DATA_VERSION);
+}
 function parseTSV(text){
   const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
   if(lines.length<2) throw new Error('角色資料格式不正確');
@@ -149,17 +160,32 @@ async function fetchText(file){
   return response.text();
 }
 async function loadRoster(){
-  $('status').innerHTML='<span class="loading"></span>正在讀取角色資料';
+  $('status').innerHTML='<span class="loading"></span>正在讀取台版角色資料';
   try{
-    const [catText,statText]=await Promise.all([fetchText('cat.tsv'),fetchText('catstat.tsv')]);
+    const [catText,statText,configText]=await Promise.all([
+      fetchText('cat.tsv'),
+      fetchText('catstat.tsv'),
+      fetchText('config.json')
+    ]);
+    applyDataConfig(JSON.parse(configText));
     cats=buildRoster(catText,statText);
-    try{localStorage.setItem('battlecats_cat_tsv',catText);localStorage.setItem('battlecats_catstat_tsv',statText);}catch(_e){}
+    try{
+      localStorage.setItem('battlecats_cat_tsv',catText);
+      localStorage.setItem('battlecats_catstat_tsv',statText);
+      localStorage.setItem('battlecats_config_json',configText);
+    }catch(_e){}
     finishLoading('線上資料已更新');
   }catch(error){
     try{
       const catText=localStorage.getItem('battlecats_cat_tsv');
       const statText=localStorage.getItem('battlecats_catstat_tsv');
-      if(catText&&statText){cats=buildRoster(catText,statText);finishLoading('使用上次快取資料');return;}
+      const configText=localStorage.getItem('battlecats_config_json');
+      if(catText&&statText){
+        if(configText){try{applyDataConfig(JSON.parse(configText));}catch(_e){}}
+        cats=buildRoster(catText,statText);
+        finishLoading('使用上次快取資料');
+        return;
+      }
     }catch(_e){}
     $('status').textContent='讀取失敗：請確認網路連線後重新整理';
     $('status').classList.add('error');
@@ -173,7 +199,8 @@ async function loadRoster(){
 }
 function finishLoading(message){
   $('totalCount').textContent=cats.length.toLocaleString('zh-TW');
-  $('status').textContent=message+' · 15.7.1';
+  $('versionBadge').textContent='台版資料：'+DATA_VERSION;
+  $('status').textContent=message+' · 台版 '+DATA_VERSION;
   $('status').classList.remove('error');
   $('drawButton').disabled=false;
   $('drawButton').textContent='開始抽取';
